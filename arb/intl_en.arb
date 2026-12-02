@@ -1047,6 +1047,7 @@
   "nurImportEmptyResponse": "The server returned an empty subscription. Try again or check the link with your provider.",
   "nurImportWrongFormat": "The link returned a web page or an unsupported format. Ask your provider for a subscription for Mihomo / Clash.",
   "nurImportInvalidConfig": "The subscription could not be validated. Try updating it or contact your provider. Your saved profile has been kept.",
+  "nurImportUnsupportedProxyType": "The subscription contains a server type that Nur Connect does not support. Ask your provider for a compatible subscription.",
   "nurImportFailed": "Could not import the subscription. Try again. Your saved profile has been kept.",
   "nurWelcomeTitle": "Start with your subscription",
   "nurWelcomeHint": "Add a subscription to choose a server and connect.",

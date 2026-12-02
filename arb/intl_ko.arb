@@ -1047,6 +1047,7 @@
   "nurImportEmptyResponse": "서버가 빈 구독을 반환했습니다. 다시 시도하거나 제공업체에 링크를 확인하세요.",
   "nurImportWrongFormat": "링크가 웹 페이지 또는 지원되지 않는 형식을 반환했습니다. 제공업체에 Mihomo / Clash용 구독을 요청하세요.",
   "nurImportInvalidConfig": "구독을 검증할 수 없습니다. 업데이트하거나 제공업체에 문의하세요. 저장된 프로필은 유지되었습니다.",
+  "nurImportUnsupportedProxyType": "구독에 Nur Connect가 지원하지 않는 유형의 서버가 있습니다. 제공업체에 호환되는 구독을 요청하세요.",
   "nurImportFailed": "구독을 가져올 수 없습니다. 다시 시도하세요. 저장된 프로필은 유지되었습니다.",
   "nurWelcomeTitle": "구독으로 시작하세요",
   "nurWelcomeHint": "구독을 추가하면 서버를 선택하고 연결할 수 있습니다.",

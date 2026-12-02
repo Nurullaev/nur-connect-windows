@@ -1120,6 +1120,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "nurImportInvalidConfig": MessageLookupByLibrary.simpleMessage(
       "サブスクリプションを検証できませんでした。更新するか、プロバイダーにお問い合わせください。保存済みのプロファイルはそのままです。",
     ),
+    "nurImportUnsupportedProxyType": MessageLookupByLibrary.simpleMessage(
+      "サブスクリプションに Nur Connect が対応していない種類のサーバーが含まれています。プロバイダーに対応するサブスクリプションを依頼してください。",
+    ),
     "nurImportWrongFormat": MessageLookupByLibrary.simpleMessage(
       "リンク先が Web ページまたは未対応の形式でした。Mihomo / Clash 用のサブスクリプションをプロバイダーにご依頼ください。",
     ),

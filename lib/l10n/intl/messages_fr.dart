@@ -1399,6 +1399,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "nurImportInvalidConfig": MessageLookupByLibrary.simpleMessage(
       "Impossible de valider l’abonnement. Essayez de le mettre à jour ou contactez votre fournisseur. Votre profil enregistré a été conservé.",
     ),
+    "nurImportUnsupportedProxyType": MessageLookupByLibrary.simpleMessage(
+      "L’abonnement contient un type de serveur que Nur Connect ne prend pas en charge. Demandez un abonnement compatible à votre fournisseur.",
+    ),
     "nurImportWrongFormat": MessageLookupByLibrary.simpleMessage(
       "Le lien a renvoyé une page web ou un format non pris en charge. Demandez à votre fournisseur un abonnement pour Mihomo / Clash.",
     ),

@@ -1021,6 +1021,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "nurImportInvalidConfig": MessageLookupByLibrary.simpleMessage(
       "无法验证订阅。请尝试更新，或联系服务商。已保存的配置未改动。",
     ),
+    "nurImportUnsupportedProxyType": MessageLookupByLibrary.simpleMessage(
+      "订阅包含 Nur Connect 不支持的服务器类型。请联系服务商获取兼容的订阅。",
+    ),
     "nurImportWrongFormat": MessageLookupByLibrary.simpleMessage(
       "该链接返回了网页或不支持的格式。请向服务商索取适用于 Mihomo / Clash 的订阅。",
     ),

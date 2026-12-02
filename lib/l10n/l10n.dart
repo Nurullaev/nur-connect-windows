@@ -8846,6 +8846,16 @@ class AppLocalizations {
     );
   }
 
+  /// `The subscription contains a server type that Nur Connect does not support. Ask your provider for a compatible subscription.`
+  String get nurImportUnsupportedProxyType {
+    return Intl.message(
+      'The subscription contains a server type that Nur Connect does not support. Ask your provider for a compatible subscription.',
+      name: 'nurImportUnsupportedProxyType',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Could not import the subscription. Try again. Your saved profile has been kept.`
   String get nurImportFailed {
     return Intl.message(

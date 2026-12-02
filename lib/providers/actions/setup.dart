@@ -46,6 +46,7 @@ class SetupAction extends _$SetupAction {
   _SetupInputs? _appliedInputs;
   var _lastPushDuration = Duration.zero;
   var _pendingForceApply = false;
+  ({int profileId, Object update})? _ruleRefreshRequest;
   var _pushes = 0;
   var _tunMissed = false;
   var _configRequests = 0;
@@ -469,6 +470,15 @@ class SetupAction extends _$SetupAction {
   @protected
   Duration get maxApplyDebounce => const Duration(seconds: 10);
 
+  /// A subscription can keep its rule-providers while their sets change.
+  void applyProfileRefreshingRules() {
+    final profileId = ref.read(currentProfileIdProvider);
+    if (profileId != null) {
+      _ruleRefreshRequest = (profileId: profileId, update: Object());
+    }
+    applyProfileDebounce(silence: true);
+  }
+
   void applyProfileDebounce({bool silence = false, bool force = false}) {
     _configRequests++;
     _pendingForceApply |= force;
@@ -580,8 +590,14 @@ class SetupAction extends _$SetupAction {
     Future<void> Function()? preloadInvoke,
   }) async {
     _configRequests++;
-    final result = await _setupScheduler.run(() {
-      return _setupConfig(
+    final result = await _setupScheduler.run(() async {
+      final request = _ruleRefreshRequest;
+      final refreshRules =
+          request?.profileId == ref.read(currentProfileIdProvider)
+          ? request
+          : null;
+      if (refreshRules == null) _ruleRefreshRequest = null;
+      final result = await _setupConfig(
         force: force,
         silence: silence,
         preloadInvoke: preloadInvoke,
@@ -590,6 +606,17 @@ class SetupAction extends _$SetupAction {
           await ref.read(providersProvider.notifier).syncProviders();
         },
       );
+      if (refreshRules != null &&
+          result == _SetupTaskResult.completed &&
+          _ruleRefreshRequest == refreshRules &&
+          _appliedInputs?.$1.profileId == refreshRules.profileId &&
+          refreshRules.profileId == ref.read(currentProfileIdProvider)) {
+        _ruleRefreshRequest = null;
+        unawaited(
+          ref.read(proxiesActionProvider.notifier).refreshRuleProviders(),
+        );
+      }
+      return result;
     });
     if (result != _SetupTaskResult.handoffToCoreRestart) {
       if (result == _SetupTaskResult.completed) _reconcileTun();

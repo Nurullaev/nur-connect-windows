@@ -1366,6 +1366,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "nurImportInvalidConfig": MessageLookupByLibrary.simpleMessage(
       "Не удалось проверить конфигурацию подписки. Обновите её или обратитесь к провайдеру. Сохранённый профиль не изменён.",
     ),
+    "nurImportUnsupportedProxyType": MessageLookupByLibrary.simpleMessage(
+      "В подписке есть сервер с типом, который Nur Connect не поддерживает. Попросите провайдера прислать совместимую подписку.",
+    ),
     "nurImportWrongFormat": MessageLookupByLibrary.simpleMessage(
       "По ссылке пришла веб-страница или неподдерживаемый формат. Запросите у провайдера подписку для Mihomo / Clash.",
     ),

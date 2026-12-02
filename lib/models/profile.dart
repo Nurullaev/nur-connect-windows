@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/core/method.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -235,7 +236,7 @@ extension ProfileExtension on Profile {
     DeviceHeaders? deviceHeaders,
     bool Function()? isCurrent,
   }) async {
-    fetch ??= request.getFileResponseForUrl;
+    fetch ??= request.getSubscriptionResponseForUrl;
     final sent = sendDeviceHeaders
         ? await (deviceHeaders ?? deviceIdentity.headers)()
         : const <String, String>{};
@@ -339,6 +340,11 @@ extension ProfileExtension on Profile {
             ProviderHeaders(providerHeaders).updateInterval ??
             autoUpdateDuration,
       ).saveFile(bytes, validate: validate, isCurrent: isCurrent);
+    } on CoreMethodException catch (error) {
+      if (error.code != 'unsupported_proxy_type') rethrow;
+      throw const SubscriptionImportException(
+        SubscriptionImportIssue.unsupportedProxyType,
+      );
     } on MessageException {
       // Core errors may include a line of the config with credentials.
       throw const SubscriptionImportException(

@@ -1047,6 +1047,7 @@
   "nurImportEmptyResponse": "Le serveur a renvoyé un abonnement vide. Réessayez ou vérifiez le lien auprès de votre fournisseur.",
   "nurImportWrongFormat": "Le lien a renvoyé une page web ou un format non pris en charge. Demandez à votre fournisseur un abonnement pour Mihomo / Clash.",
   "nurImportInvalidConfig": "Impossible de valider l’abonnement. Essayez de le mettre à jour ou contactez votre fournisseur. Votre profil enregistré a été conservé.",
+  "nurImportUnsupportedProxyType": "L’abonnement contient un type de serveur que Nur Connect ne prend pas en charge. Demandez un abonnement compatible à votre fournisseur.",
   "nurImportFailed": "Impossible d’importer l’abonnement. Réessayez. Votre profil enregistré a été conservé.",
   "nurWelcomeTitle": "Commencez par votre abonnement",
   "nurWelcomeHint": "Ajoutez un abonnement pour choisir un serveur et vous connecter.",

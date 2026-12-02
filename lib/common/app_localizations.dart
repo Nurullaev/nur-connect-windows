@@ -106,6 +106,8 @@ String userFacingErrorMessage(Object error, AppLocalizations appLocalizations) {
           appLocalizations.ruleSetMixedTip,
         CoreMethodException(code: 'rule_set_invalid') =>
           appLocalizations.ruleSetInvalidTip,
+        CoreMethodException(code: 'unsupported_proxy_type') =>
+          appLocalizations.nurImportUnsupportedProxyType,
         CoreMethodException(:final message) => message,
         _ => error.toString(),
       };
@@ -119,6 +121,8 @@ String subscriptionImportErrorMessage(Object error, AppLocalizations l10n) {
       SubscriptionImportIssue.emptyResponse => l10n.nurImportEmptyResponse,
       SubscriptionImportIssue.wrongFormat => l10n.nurImportWrongFormat,
       SubscriptionImportIssue.invalidConfig => l10n.nurImportInvalidConfig,
+      SubscriptionImportIssue.unsupportedProxyType =>
+        l10n.nurImportUnsupportedProxyType,
       SubscriptionImportIssue.deviceLimit => l10n.deviceLimitReached,
       SubscriptionImportIssue.deviceUnsupported =>
         l10n.deviceIdUnsupportedTitle,

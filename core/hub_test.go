@@ -307,6 +307,41 @@ func TestHandleValidateConfigAcceptsAValidFile(t *testing.T) {
 	}
 }
 
+func TestHandleValidateConfigRejectsUnsupportedProxyType(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.yaml")
+	content := `proxies:
+  - {name: valid, type: http, server: 127.0.0.1, port: 8080}
+  - {name: private-name, type: private-unsupported-type}
+`
+	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+		t.Fatalf("write config: %v", err)
+	}
+	var methodErr *MethodError
+	if err := handleValidateConfig(path); !errors.As(err, &methodErr) || methodErr.Code != "unsupported_proxy_type" {
+		t.Fatalf("handleValidateConfig = %v, want unsupported_proxy_type", err)
+	}
+	if strings.Contains(methodErr.Message, "private-") {
+		t.Fatalf("validation exposed subscription data: %v", methodErr)
+	}
+}
+
+func TestValidateConfigChecksTypesWithoutBuildingAdapters(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.yaml")
+	content := `proxies:
+  - {name: wg, type: wireguard}
+  - {name: ts, type: tailscale}
+  - {name: mesh, type: easytier}
+proxy-providers:
+  from-provider: {type: http, url: 'https://provider.test/proxies'}
+`
+	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+		t.Fatalf("write config: %v", err)
+	}
+	if err := handleValidateConfig(path); err != nil {
+		t.Fatalf("handleValidateConfig = %v, want the existing type-only validation", err)
+	}
+}
+
 func TestHandleDecryptConfigReadsAnAgeEncryptedFile(t *testing.T) {
 	secretKey, publicKey, err := age.GenX25519KeyPair()
 	if err != nil {

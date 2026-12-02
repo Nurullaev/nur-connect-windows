@@ -1099,6 +1099,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "nurImportInvalidConfig": MessageLookupByLibrary.simpleMessage(
       "구독을 검증할 수 없습니다. 업데이트하거나 제공업체에 문의하세요. 저장된 프로필은 유지되었습니다.",
     ),
+    "nurImportUnsupportedProxyType": MessageLookupByLibrary.simpleMessage(
+      "구독에 Nur Connect가 지원하지 않는 유형의 서버가 있습니다. 제공업체에 호환되는 구독을 요청하세요.",
+    ),
     "nurImportWrongFormat": MessageLookupByLibrary.simpleMessage(
       "링크가 웹 페이지 또는 지원되지 않는 형식을 반환했습니다. 제공업체에 Mihomo / Clash용 구독을 요청하세요.",
     ),

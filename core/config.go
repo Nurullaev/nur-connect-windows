@@ -98,8 +98,36 @@ func handleGetProxyDefinition(name string) (map[string]any, error) {
 }
 
 func handleValidateConfig(path string) error {
-	_, err := handleGetConfig(path)
-	return err
+	raw, err := handleGetConfig(path)
+	if err != nil {
+		return err
+	}
+	checked := make(map[string]struct{})
+	for _, mapping := range raw.Proxy {
+		kind, _ := mapping["type"].(string)
+		if _, ok := checked[kind]; ok {
+			continue
+		}
+		if !supportsProxyType(kind) {
+			return &MethodError{
+				Code:    "unsupported_proxy_type",
+				Message: "The subscription contains a server type that Nur Connect does not support.",
+			}
+		}
+		checked[kind] = struct{}{}
+	}
+	return nil
+}
+
+func supportsProxyType(kind string) bool {
+	// Mihomo selects the adapter by type before decoding its fields. Force a
+	// decode error for known types so validation never starts a proxy or alters
+	// the running configuration just to check the type.
+	proxy, err := adapter.ParseProxy(map[string]any{"type": kind, "name": []string{}})
+	if proxy != nil {
+		_ = proxy.Close()
+	}
+	return err == nil || !strings.HasPrefix(err.Error(), "unsupport proxy type: ")
 }
 
 func handleDecryptConfig(params DecryptConfigParams) (string, error) {

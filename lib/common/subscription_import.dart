@@ -9,6 +9,7 @@ enum SubscriptionImportIssue {
   emptyResponse,
   wrongFormat,
   invalidConfig,
+  unsupportedProxyType,
   deviceLimit,
   deviceUnsupported,
 }

@@ -7,6 +7,7 @@ import 'package:dio/dio.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/controller.dart';
 import 'package:fl_clash/core/interface.dart';
+import 'package:fl_clash/core/method.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
@@ -245,6 +246,87 @@ void main() {
     final config = loadYaml(await (await profile.file).readAsString()) as Map;
     return [for (final proxy in config['proxies'] as List) proxy as Map];
   }
+
+  group('unsupported proxy type in a subscription', () {
+    const url = 'https://example.test/sub';
+    const badConfig = 'proxies: [{name: node, type: unknown}]';
+    const goodConfig = 'proxies: [{name: node, type: http}]';
+    late ProfilesAction action;
+
+    setUp(() {
+      action = container.read(profilesActionProvider.notifier);
+      action.fetch =
+          (
+            url, {
+            Duration timeout = downloadTimeoutDuration,
+            Map<String, String> headers = const {},
+          }) async => Response<Uint8List>(
+            requestOptions: RequestOptions(path: url),
+            statusCode: 200,
+            data: Uint8List.fromList(utf8.encode(badConfig)),
+          );
+      when(() => core.validateConfig(any())).thenThrow(
+        const CoreMethodException(
+          code: 'unsupported_proxy_type',
+          message: 'private raw details',
+        ),
+      );
+    });
+
+    testWidgets('shows the specific error without saving a profile', (
+      tester,
+    ) async {
+      await pumpHost(tester);
+      await tester.runAsync(() async {
+        final directory = Directory(await appPath.profilesPath);
+        final before = directory.existsSync()
+            ? directory.listSync().map((entry) => entry.path).toSet()
+            : <String>{};
+        expect(
+          await action.addProfileFromLink(url, sendDeviceHeaders: false),
+          isNull,
+        );
+        expect(directory.listSync().map((entry) => entry.path).toSet(), before);
+      });
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(currentAppLocalizations.nurImportUnsupportedProxyType),
+        findsOne,
+      );
+      expect(find.textContaining('private raw details'), findsNothing);
+      expect(container.read(profilesProvider), isEmpty);
+      verifyNever(() => core.convertProxies(any()));
+    });
+
+    test(
+      'a rejected refresh keeps the last working profile and file',
+      () async {
+        final profile = Profile.normal(url: url, sendDeviceHeaders: false);
+        container.read(profilesProvider.notifier).put(profile);
+        final file = await profile.file;
+        await file.writeAsString(goodConfig);
+
+        await expectLater(
+          action.updateProfile(profile),
+          throwsA(
+            isA<SubscriptionImportException>().having(
+              (error) => error.issue,
+              'issue',
+              SubscriptionImportIssue.unsupportedProxyType,
+            ),
+          ),
+        );
+
+        expect(container.read(profilesProvider).single, profile);
+        expect(await file.readAsString(), goodConfig);
+        expect(
+          file.parent.listSync().where((entry) => entry.path.endsWith('.tmp')),
+          isEmpty,
+        );
+      },
+    );
+  });
 
   group('addProfileFromLink with a share link', () {
     test('saves a file profile named after the proxy it holds', () async {

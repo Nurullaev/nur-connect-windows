@@ -1047,6 +1047,7 @@
   "nurImportEmptyResponse": "El servidor devolvió una suscripción vacía. Inténtalo de nuevo o verifica el enlace con tu proveedor.",
   "nurImportWrongFormat": "El enlace devolvió una página web o un formato no compatible. Pide a tu proveedor una suscripción para Mihomo / Clash.",
   "nurImportInvalidConfig": "No se pudo validar la suscripción. Intenta actualizarla o contacta con tu proveedor. Tu perfil guardado se ha conservado.",
+  "nurImportUnsupportedProxyType": "La suscripción contiene un tipo de servidor no compatible con Nur Connect. Solicita a tu proveedor una suscripción compatible.",
   "nurImportFailed": "No se pudo importar la suscripción. Inténtalo de nuevo. Tu perfil guardado se ha conservado.",
   "nurWelcomeTitle": "Empieza con tu suscripción",
   "nurWelcomeHint": "Añade una suscripción para elegir un servidor y conectarte.",
