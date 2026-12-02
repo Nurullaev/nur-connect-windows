@@ -9,7 +9,7 @@ const icoOutputDir = 'assets/images/tray/windows';
 const macosOutputDir = 'assets/images/tray/macos';
 const statusIconNames = ['status_1', 'status_2', 'status_3', 'status_4'];
 const macosStatusIconSources = {
-  'status_1': '$sourceDir/glyph.svg',
+  'status_1': '$sourceDir/macos_nur_connect.svg',
   'status_4': '$sourceDir/status_4.svg',
 };
 const trayBaseSize = 18;

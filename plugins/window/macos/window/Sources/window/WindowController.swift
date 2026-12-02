@@ -38,12 +38,11 @@ final class WindowController: NSObject, NSWindowDelegate {
         let window = try requireWindow()
         if enabled == isMenuBarMode { return }
         if enabled {
-            guard let content = window.contentViewController else {
+            guard window.contentViewController != nil else {
                 throw PluginError(code: "not_initialized", message: "the window has no content")
             }
             let wasVisible = window.isVisible
             window.orderOut(nil)
-            window.contentViewController = nil
             let popover = MenuBarPopover()
             popover.onShown = { [weak self] in
                 self?.emit("show")
@@ -52,16 +51,16 @@ final class WindowController: NSObject, NSWindowDelegate {
             popover.onClosed = { [weak self] in
                 self?.emit("hide")
             }
-            popover.adopt(content)
             self.popover = popover
             NSApp.setActivationPolicy(.accessory)
             if wasVisible {
                 emit("hide")
             }
         } else {
-            guard let popover, let content = popover.release() else { return }
+            if let content = popover?.release() {
+                window.contentViewController = content
+            }
             self.popover = nil
-            window.contentViewController = content
             NSApp.setActivationPolicy(.regular)
             window.makeKeyAndOrderFront(nil)
             NSApp.activate(ignoringOtherApps: true)
@@ -84,6 +83,13 @@ final class WindowController: NSObject, NSWindowDelegate {
     private func showPopover(_ popover: MenuBarPopover) throws {
         guard let anchor = popoverAnchor?() else {
             throw PluginError(code: "unsupported", message: "no status item to anchor the popover to")
+        }
+        // Keep Flutter attached to the hidden window during startup. The
+        // popover only acquires a backing window when it is first shown.
+        let window = try requireWindow()
+        if let content = window.contentViewController {
+            window.contentViewController = nil
+            popover.adopt(content)
         }
         popover.show(relativeTo: anchor)
     }
