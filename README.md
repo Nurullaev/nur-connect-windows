@@ -115,5 +115,5 @@ dart setup.dart windows --env stable --arch amd64
 исходники и соблюдать условия лицензий.
 
 База: FlClashX `0.5.8+2026111801`, коммит
-`a9bbb66f6aec3e47359819c93976148a1d270e23`; Mihomo `v1.19.34`.
+`a9bbb66f6aec3e47359819c93976148a1d270e23`; Mihomo `v1.19.35`.
 Nur Connect не является официальным выпуском FlClashX, FlClash или Mihomo.

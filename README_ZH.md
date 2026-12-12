@@ -50,4 +50,4 @@ dart setup.dart windows --env stable --arch amd64
 
 构建产物位于 `dist/`。仅生成便携压缩包可添加 `--targets zip`。
 
-采用 [GNU GPL v3](LICENSE) 许可证，保留原作者及第三方许可信息，详情见 [NOTICE](NOTICE.md)。基础版本：FlClashX `a9bbb66f6aec3e47359819c93976148a1d270e23`、Mihomo `v1.19.34`。本项目与同名移动端项目分开开发，并非上游官方发行版。
+采用 [GNU GPL v3](LICENSE) 许可证，保留原作者及第三方许可信息，详情见 [NOTICE](NOTICE.md)。基础版本：FlClashX `a9bbb66f6aec3e47359819c93976148a1d270e23`、Mihomo `v1.19.35`。本项目与同名移动端项目分开开发，并非上游官方发行版。
