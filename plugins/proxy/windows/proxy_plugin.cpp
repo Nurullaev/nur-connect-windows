@@ -16,6 +16,7 @@
 #include <algorithm>
 #include <functional>
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -143,8 +144,237 @@ bool NotifySettingsChanged()
   return changed && refreshed;
 }
 
+// What a connection had before the first start, kept under the app's own
+// key so a crash or a reboot in between does not lose it.
+constexpr wchar_t kBackupKey[] = L"Software\\Nur Connect\\ProxyBackup";
+
+struct ProxySettings
+{
+  DWORD flags = PROXY_TYPE_DIRECT;
+  std::wstring server;
+  std::wstring bypass;
+  std::wstring autoConfigUrl;
+};
+
+std::wstring ConnectionName(LPTSTR connection)
+{
+  return connection == nullptr ? L"(default)" : std::wstring(connection);
+}
+
+std::wstring TakeString(LPWSTR value)
+{
+  if (value == nullptr)
+  {
+    return {};
+  }
+  std::wstring result = value;
+  GlobalFree(value);
+  return result;
+}
+
+std::optional<ProxySettings> QuerySettings(LPTSTR connection)
+{
+  std::vector<INTERNET_PER_CONN_OPTION> options(4);
+  options[0].dwOption = INTERNET_PER_CONN_FLAGS;
+  options[1].dwOption = INTERNET_PER_CONN_PROXY_SERVER;
+  options[2].dwOption = INTERNET_PER_CONN_PROXY_BYPASS;
+  options[3].dwOption = INTERNET_PER_CONN_AUTOCONFIG_URL;
+
+  INTERNET_PER_CONN_OPTION_LIST list = {};
+  list.dwSize = sizeof(list);
+  list.pszConnection = connection;
+  list.dwOptionCount = static_cast<DWORD>(options.size());
+  list.pOptions = options.data();
+  DWORD size = sizeof(list);
+  if (InternetQueryOption(
+          nullptr, INTERNET_OPTION_PER_CONNECTION_OPTION, &list, &size) ==
+      FALSE)
+  {
+    return std::nullopt;
+  }
+  ProxySettings settings;
+  settings.flags = options[0].Value.dwValue;
+  settings.server = TakeString(options[1].Value.pszValue);
+  settings.bypass = TakeString(options[2].Value.pszValue);
+  settings.autoConfigUrl = TakeString(options[3].Value.pszValue);
+  return settings;
+}
+
+bool WriteSettings(LPTSTR connection, ProxySettings settings)
+{
+  std::vector<INTERNET_PER_CONN_OPTION> options(4);
+  options[0].dwOption = INTERNET_PER_CONN_FLAGS;
+  options[0].Value.dwValue = settings.flags;
+  options[1].dwOption = INTERNET_PER_CONN_PROXY_SERVER;
+  options[1].Value.pszValue = settings.server.data();
+  options[2].dwOption = INTERNET_PER_CONN_PROXY_BYPASS;
+  options[2].Value.pszValue = settings.bypass.data();
+  options[3].dwOption = INTERNET_PER_CONN_AUTOCONFIG_URL;
+  options[3].Value.pszValue = settings.autoConfigUrl.data();
+
+  INTERNET_PER_CONN_OPTION_LIST list = {};
+  list.dwSize = sizeof(list);
+  list.dwOptionCount = static_cast<DWORD>(options.size());
+  list.pOptions = options.data();
+  return SetOptionsForConnection(list, connection);
+}
+
+std::wstring BackupKeyOf(LPTSTR connection)
+{
+  return std::wstring(kBackupKey) + L"\\" + ConnectionName(connection);
+}
+
+std::optional<std::wstring> ReadBackupString(HKEY key, const wchar_t* name)
+{
+  DWORD size = 0;
+  if (RegGetValueW(key, nullptr, name, RRF_RT_REG_SZ, nullptr, nullptr, &size) !=
+      ERROR_SUCCESS)
+  {
+    return std::nullopt;
+  }
+  std::wstring value(size / sizeof(wchar_t), L'\0');
+  if (RegGetValueW(
+          key, nullptr, name, RRF_RT_REG_SZ, nullptr, value.data(), &size) !=
+      ERROR_SUCCESS)
+  {
+    return std::nullopt;
+  }
+  value.resize(wcsnlen(value.c_str(), value.size()));
+  return value;
+}
+
+std::optional<ProxySettings> ReadBackup(LPTSTR connection)
+{
+  HKEY key = nullptr;
+  if (RegOpenKeyExW(
+          HKEY_CURRENT_USER, BackupKeyOf(connection).c_str(), 0, KEY_READ,
+          &key) != ERROR_SUCCESS)
+  {
+    return std::nullopt;
+  }
+  ProxySettings settings;
+  DWORD flags = 0;
+  DWORD size = sizeof(flags);
+  const bool hasFlags =
+      RegGetValueW(
+          key, nullptr, L"Flags", RRF_RT_REG_DWORD, nullptr, &flags, &size) ==
+      ERROR_SUCCESS;
+  const auto server = ReadBackupString(key, L"Server");
+  const auto bypass = ReadBackupString(key, L"Bypass");
+  const auto autoConfigUrl = ReadBackupString(key, L"AutoConfigUrl");
+  RegCloseKey(key);
+  if (!hasFlags || !server || !bypass || !autoConfigUrl)
+  {
+    return std::nullopt;
+  }
+  settings.flags = flags;
+  settings.server = *server;
+  settings.bypass = *bypass;
+  settings.autoConfigUrl = *autoConfigUrl;
+  return settings;
+}
+
+bool HasBackup(LPTSTR connection)
+{
+  HKEY key = nullptr;
+  if (RegOpenKeyExW(
+          HKEY_CURRENT_USER, BackupKeyOf(connection).c_str(), 0, KEY_READ,
+          &key) != ERROR_SUCCESS)
+  {
+    return false;
+  }
+  RegCloseKey(key);
+  return true;
+}
+
+void SaveBackup(LPTSTR connection, const ProxySettings& settings)
+{
+  HKEY key = nullptr;
+  if (RegCreateKeyExW(
+          HKEY_CURRENT_USER, BackupKeyOf(connection).c_str(), 0, nullptr, 0,
+          KEY_WRITE, nullptr, &key, nullptr) != ERROR_SUCCESS)
+  {
+    return;
+  }
+  auto setString = [key](const wchar_t* name, const std::wstring& value)
+  {
+    RegSetValueExW(
+        key, name, 0, REG_SZ, reinterpret_cast<const BYTE*>(value.c_str()),
+        static_cast<DWORD>((value.size() + 1) * sizeof(wchar_t)));
+  };
+  RegSetValueExW(
+      key, L"Flags", 0, REG_DWORD, reinterpret_cast<const BYTE*>(&settings.flags),
+      sizeof(settings.flags));
+  setString(L"Server", settings.server);
+  setString(L"Bypass", settings.bypass);
+  setString(L"AutoConfigUrl", settings.autoConfigUrl);
+  RegCloseKey(key);
+}
+
+void DropBackup(LPTSTR connection)
+{
+  RegDeleteTreeW(HKEY_CURRENT_USER, BackupKeyOf(connection).c_str());
+}
+
+bool IsOurs(const ProxySettings& settings);
+
+// The first start keeps what the connection had; a later start, or one
+// after a crash left our own address in place, has nothing new to keep.
+void KeepOriginal(LPTSTR connection)
+{
+  if (HasBackup(connection))
+  {
+    return;
+  }
+  const auto current = QuerySettings(connection);
+  if (current && !IsOurs(*current))
+  {
+    SaveBackup(connection, *current);
+  }
+}
+
+// Puts back what the connection had before our first start, but only while
+// it still points at us: a proxy the user set in between stays theirs.
+bool RestoreConnection(LPTSTR connection)
+{
+  const auto current = QuerySettings(connection);
+  if (!current)
+  {
+    return false;
+  }
+  if (!IsOurs(*current))
+  {
+    DropBackup(connection);
+    return true;
+  }
+  auto original = ReadBackup(connection);
+  ProxySettings next;
+  if (original)
+  {
+    next = *original;
+  }
+  else
+  {
+    // Nothing kept, as after an older version: leave no trace of ours.
+    next.flags = (current->flags & ~PROXY_TYPE_PROXY) | PROXY_TYPE_DIRECT;
+    next.autoConfigUrl = current->autoConfigUrl;
+  }
+  const bool written = WriteSettings(connection, next);
+  if (written)
+  {
+    DropBackup(connection);
+  }
+  return written;
+}
+
 bool startProxy(const int port, const flutter::EncodableList& bypassDomain)
 {
+  ForEachConnection([](LPTSTR connection)
+  {
+    KeepOriginal(connection);
+    return true;
+  });
+
   auto url = kProxyServerPrefix + std::to_wstring(port);
   auto bypassList = BuildBypassList(bypassDomain);
   std::vector<INTERNET_PER_CONN_OPTION> options(3);
@@ -170,19 +400,9 @@ bool startProxy(const int port, const flutter::EncodableList& bypassDomain)
 
 bool stopProxy()
 {
-  std::vector<INTERNET_PER_CONN_OPTION> options(1);
-
-  INTERNET_PER_CONN_OPTION_LIST list = {};
-  list.dwSize = sizeof(list);
-  list.dwOptionCount = 1;
-  list.pOptions = options.data();
-
-  options[0].dwOption = INTERNET_PER_CONN_FLAGS;
-  options[0].Value.dwValue = PROXY_TYPE_DIRECT;
-
-  const bool optionsApplied = ApplyOptionsToConnections(list);
+  const bool restored = ForEachConnection(RestoreConnection);
   const bool settingsNotified = NotifySettingsChanged();
-  return optionsApplied && settingsNotified;
+  return restored && settingsNotified;
 }
 
 std::optional<int> ProxyPort(const std::wstring& server)
@@ -207,6 +427,12 @@ std::optional<int> ProxyPort(const std::wstring& server)
     return std::nullopt;
   }
   return port;
+}
+
+bool IsOurs(const ProxySettings& settings)
+{
+  return (settings.flags & PROXY_TYPE_PROXY) != 0 &&
+         ProxyPort(settings.server).has_value();
 }
 
 template <typename Table>
@@ -321,12 +547,7 @@ bool ClearStaleProxyForConnection(
   {
     return true;
   }
-  INTERNET_PER_CONN_OPTION option = {};
-  option.dwOption = INTERNET_PER_CONN_FLAGS;
-  option.Value.dwValue = (flags & ~PROXY_TYPE_PROXY) | PROXY_TYPE_DIRECT;
-  list.dwOptionCount = 1;
-  list.pOptions = &option;
-  return SetOptionsForConnection(list, connection);
+  return RestoreConnection(connection);
 }
 
 }  // namespace
