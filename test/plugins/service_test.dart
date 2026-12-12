@@ -15,6 +15,10 @@ import '../helpers/app_paths.dart';
 
 class _RecordingListener with ServiceListener {
   final events = <CoreEvent>[];
+  final vpnStarts = <int?>[];
+
+  @override
+  void onVpnRuntimeChanged() => vpnStarts.add(Service().vpnStartedAt);
 
   @override
   void onServiceEvent(CoreEvent event) => events.add(event);
@@ -185,6 +189,35 @@ void main() {
       expect(sent['showStopAction'], isFalse);
     });
   });
+
+  test(
+    'only a native VPN runtime starts the Android connection clock',
+    () async {
+      mockChannel((_) async => true);
+      final service = Service();
+      Future<void> runtime(int? ms) async {
+        await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .handlePlatformMessage(
+              channelName,
+              codec.encodeMethodCall(MethodCall('vpnStartedAt', ms)),
+              null,
+            );
+      }
+
+      final listener = _RecordingListener();
+      service.addListener(listener);
+      addTearDown(() => service.removeListener(listener));
+      await service.start();
+      expect(service.vpnStartedAt, isNull);
+      await runtime(1700000000000);
+      await runtime(1700000000000);
+      expect(service.vpnStartedAt, 1700000000000);
+      await runtime(null);
+      expect(service.vpnStartedAt, isNull);
+      expect(listener.vpnStarts, [1700000000000, null]);
+      await service.stop();
+    },
+  );
 
   group('stop reports', () {
     late _RecordingStopListener listener;

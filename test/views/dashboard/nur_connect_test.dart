@@ -50,6 +50,7 @@ void main() {
     Profile subscription = _profile,
     bool safe = false,
     _Setup? setup,
+    int? Function()? androidStart,
     Size size = const Size(1200, 900),
     double scale = 1,
   }) async {
@@ -73,6 +74,10 @@ void main() {
         suspendProvider.overrideWithValue(false),
         safeModeProvider.overrideWithValue(safe),
         setupActionProvider.overrideWith(() => setup ?? _Setup()),
+        if (androidStart != null)
+          nurAndroidVpnProvider.overrideWith(
+            (ref) => (startedAt: androidStart()),
+          ),
       ],
     );
     addTearDown(container.dispose);
@@ -184,6 +189,39 @@ void main() {
           .onPressed,
       isNull,
     );
+  });
+
+  testWidgets('Android waits for the tunnel and counts only its lifetime', (
+    tester,
+  ) async {
+    int? start;
+    final container = await pump(tester, androidStart: () => start);
+    final toggle = find.byKey(const ValueKey('nur-connect-toggle'));
+    NurPowerButton button() => tester.widget<NurPowerButton>(toggle);
+    final run = container.read(runTimeProvider.notifier);
+    run.value = 40000; // The user is still reading the permission dialog.
+    await tester.pump();
+    expect(button().state, NurPowerState.changing);
+    expect(button().caption, isNull);
+    expect(find.text(currentAppLocalizations.connecting), findsOne);
+    expect(find.byKey(const ValueKey('nur-speed')), findsNothing);
+
+    start = DateTime.now().millisecondsSinceEpoch - 2000;
+    container.invalidate(nurAndroidVpnProvider);
+    await tester.pump();
+    expect(button().state, NurPowerState.connected);
+    expect(button().caption, '00:00:02');
+    expect(find.text(currentAppLocalizations.connected), findsOne);
+
+    start = null;
+    container.invalidate(nurAndroidVpnProvider);
+    await tester.pump();
+    expect(button().caption, isNull);
+    expect(find.text(currentAppLocalizations.connected), findsNothing);
+    run.value = null;
+    await tester.pump();
+    expect(button().state, NurPowerState.idle);
+    expect(button().onPressed, isNotNull);
   });
 
   testWidgets('a connected VPN lights the ring and shows time and speed', (

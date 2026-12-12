@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/plugins/service.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
@@ -332,6 +333,26 @@ class _WelcomeCard extends ConsumerWidget {
   }
 }
 
+class _VpnRuntimeListener with ServiceListener {
+  _VpnRuntimeListener(this.refresh);
+
+  final VoidCallback refresh;
+
+  @override
+  void onVpnRuntimeChanged() => refresh();
+}
+
+/// No Android service on desktop. On Android a null timestamp means that
+/// there is no established VPN, even if a run has already been requested.
+final nurAndroidVpnProvider = Provider.autoDispose<({int? startedAt})?>((ref) {
+  final android = service;
+  if (android == null) return null;
+  final listener = _VpnRuntimeListener(ref.invalidateSelf);
+  android.addListener(listener);
+  ref.onDispose(() => android.removeListener(listener));
+  return (startedAt: android.vpnStartedAt);
+});
+
 /// The power button with the state, time and speed under it, and the choice
 /// between a system-wide VPN and the system proxy.
 class _PowerPanel extends ConsumerStatefulWidget {
@@ -371,7 +392,9 @@ class _PowerPanelState extends ConsumerState<_PowerPanel> {
     final suspended = running && ref.watch(suspendProvider);
     final core = ref.watch(coreStatusProvider);
     final safeMode = ref.watch(safeModeProvider);
-    final time = ref.watch(runTimeProvider);
+    final runTime = ref.watch(runTimeProvider);
+    final androidVpn = ref.watch(nurAndroidVpnProvider);
+    final startedAt = androidVpn?.startedAt;
     final systemProxy = ref.watch(
       networkSettingProvider.select((state) => state.systemProxy),
     );
@@ -379,12 +402,18 @@ class _PowerPanelState extends ConsumerState<_PowerPanel> {
       patchClashConfigProvider.select((state) => state.tun.enable),
     );
     // Android routes through its VpnService, whatever the desktop TUN says.
-    final routing = system.isAndroid
+    final routing = androidVpn != null
         ? ref.watch(vpnSettingProvider.select((state) => state.enable))
         : tun || (systemProxy && ref.watch(systemProxyAllowedProvider));
-    final changing = _busy || core == CoreStatus.connecting;
-    final ready = running && !suspended && core == CoreStatus.connected;
+    final active = running && !suspended && core == CoreStatus.connected;
+    final waitingForVpn =
+        active && androidVpn != null && routing && startedAt == null;
+    final changing = _busy || core == CoreStatus.connecting || waitingForVpn;
+    final ready = active && (androidVpn == null || startedAt != null);
     final connected = ready && routing;
+    final time = startedAt == null
+        ? runTime
+        : math.max(0, DateTime.now().millisecondsSinceEpoch - startedAt);
     final profile = ref.watch(currentProfileProvider);
     final refusal = profile?.accessRefusal;
     // An ended plan only stops a new connection; a running one is left alone.
@@ -435,7 +464,7 @@ class _PowerPanelState extends ConsumerState<_PowerPanel> {
               ? NurPowerState.connected
               : NurPowerState.idle,
           label: running ? l10n.nurDisconnect : l10n.nurConnect,
-          caption: ready ? getTimeText(time) : null,
+          caption: ready && !changing ? getTimeText(time) : null,
           onPressed: changing || safeMode || (!running && blocked)
               ? null
               : _toggle,

@@ -35,6 +35,8 @@ abstract mixin class ServiceListener {
 
   void onServiceStopped() {}
 
+  void onVpnRuntimeChanged() {}
+
   /// A stop from Quick Settings or automation while no service runs.
   void onServiceStopRequested() {}
 }
@@ -50,6 +52,10 @@ class Service {
   int _commandRevision = 0;
   bool _startRequested = false;
   bool _vpnDemandedBySystem = false;
+
+  // A start command can be accepted while Android still awaits user consent.
+  int? _vpnStartedAt;
+  int? get vpnStartedAt => _vpnStartedAt;
 
   /// Always-on runs a VPN even while the saved setting runs a proxy only.
   bool get vpnDemandedBySystem => _vpnDemandedBySystem;
@@ -92,6 +98,16 @@ class Service {
             'stop request',
             (listener) => listener.onServiceStopRequested(),
           );
+          break;
+        case 'vpnStartedAt':
+          final startedAt = call.arguments as int?;
+          if (_vpnStartedAt != startedAt) {
+            _vpnStartedAt = startedAt;
+            _dispatch(
+              'VPN runtime',
+              (listener) => listener.onVpnRuntimeChanged(),
+            );
+          }
           break;
         case 'vpnDemanded':
           _vpnDemandedBySystem = call.arguments == true;

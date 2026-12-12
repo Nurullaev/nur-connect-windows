@@ -18,6 +18,7 @@ import com.follow.clashx.service.VpnService
 import com.follow.clashx.service.models.VpnOptions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -32,9 +33,11 @@ object ServiceController {
     private val lock = Mutex()
     private var binding: ManagedServiceBinding? = null
 
-    @Volatile
-    internal var runtime: ServiceRuntime? = null
-        private set
+    // Publish only after ManagedService.start has established the tunnel and
+    // the Core has accepted it. A newly attached Flutter engine gets it too.
+    private val mutableRuntime = MutableStateFlow<ServiceRuntime?>(null)
+    internal val runtimes = mutableRuntime.asStateFlow()
+    internal val runtime: ServiceRuntime? get() = runtimes.value
 
     private fun clearBinding() {
         binding?.unbind()
@@ -44,7 +47,7 @@ object ServiceController {
     // The Core listens exactly while a run exists, so every path that ends one closes it.
     private fun release() {
         clearBinding()
-        runtime = null
+        mutableRuntime.value = null
         Core.stopListener()
     }
 
@@ -81,6 +84,7 @@ object ServiceController {
         if (binding?.component != nextIntent.component) {
             if (binding != null) {
                 tearDownServices()
+                mutableRuntime.value = null
             }
             lateinit var nextBinding: ManagedServiceBinding
             nextBinding = ManagedServiceBinding(nextIntent) { message ->
@@ -107,7 +111,7 @@ object ServiceController {
         }
 
         Core.startListener()
-        runtime = ServiceRuntime(
+        mutableRuntime.value = ServiceRuntime(
             vpn = options.enable,
             startedAtMillis = runtime?.startedAtMillis ?: System.currentTimeMillis(),
         )

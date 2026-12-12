@@ -28,6 +28,7 @@ class ServicePlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     private val gson = Gson()
     private var commandRevision = 0
     private var demandWatch: Job? = null
+    private var runtimeWatch: Job? = null
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -77,6 +78,12 @@ class ServicePlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     }
 
     private fun initialize(result: MethodChannel.Result) {
+        runtimeWatch?.cancel()
+        runtimeWatch = scope.launch(Dispatchers.Main) {
+            ServiceController.runtimes.collect { runtime ->
+                channel.invokeMethod("vpnStartedAt", runtime?.takeIf { it.vpn }?.startedAtMillis)
+            }
+        }
         // From init on, when Flutter's handler is surely set: the flow repeats its value first.
         demandWatch?.cancel()
         demandWatch = scope.launch(Dispatchers.Main) {
