@@ -2205,13 +2205,14 @@ abstract class PatchClashConfig with _$PatchClashConfig {
 
 extension PatchClashConfigExt on PatchClashConfig {
   UpdateParams toUpdateParams({
+    SupportPlatform? platform,
     required List<String> authentication,
     required bool skipCertVerify,
   }) {
     return UpdateParams(
       tun: tun,
       authentication: authentication,
-      allowLan: allowLan,
+      allowLan: allowLan && !localInboundOnly(platform),
       findProcessMode: findProcessMode,
       mode: mode,
       logLevel: logLevel,

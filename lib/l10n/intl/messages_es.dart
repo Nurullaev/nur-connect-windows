@@ -678,6 +678,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "desc": MessageLookupByLibrary.simpleMessage(
       "Un cliente proxy para Windows basado en Mihomo, de código abierto y sin anuncios.",
     ),
+    "descAndroid": MessageLookupByLibrary.simpleMessage(
+      "Un cliente proxy para Android basado en Mihomo, de código abierto y sin anuncios.",
+    ),
     "descMacos": MessageLookupByLibrary.simpleMessage(
       "Un cliente proxy para macOS basado en Mihomo, de código abierto y sin anuncios.",
     ),
@@ -1402,6 +1405,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "nurHomeSubtitle": MessageLookupByLibrary.simpleMessage(
       "Suscripción, servidor y conexión",
+    ),
+    "nurImportBadGateway": MessageLookupByLibrary.simpleMessage(
+      "No se pudo cargar la suscripción (HTTP 502). Comprueba que copiaste el enlace completo. Si es correcto, vuelve a intentarlo más tarde.",
     ),
     "nurImportEmptyResponse": MessageLookupByLibrary.simpleMessage(
       "El servidor devolvió una suscripción vacía. Inténtalo de nuevo o verifica el enlace con tu proveedor.",

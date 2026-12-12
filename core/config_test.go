@@ -19,6 +19,7 @@ import (
 	"github.com/metacubex/mihomo/config"
 	"github.com/metacubex/mihomo/constant"
 	"github.com/metacubex/mihomo/hub/route"
+	"github.com/metacubex/mihomo/listener"
 	authStore "github.com/metacubex/mihomo/listener/auth"
 	"github.com/metacubex/mihomo/log"
 	"github.com/metacubex/mihomo/tunnel"
@@ -127,6 +128,60 @@ func TestUpdateConfigMethodReportsAnUnappliedConfigAsAMessage(t *testing.T) {
 	}
 }
 
+func TestAndroidProxyBinding(t *testing.T) {
+	previous := localProxyOnly
+	t.Cleanup(func() { localProxyOnly = previous })
+	localProxyOnly = true
+
+	path := filepath.Join(t.TempDir(), "config.yaml")
+	if err := os.WriteFile(path, []byte("allow-lan: true\nbind-address: '*'\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := loadConfig(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	check := func(stage string) {
+		t.Helper()
+		if cfg.General.AllowLan || cfg.General.BindAddress != "127.0.0.1" {
+			t.Fatalf("unsafe Android proxy binding after %s", stage)
+		}
+	}
+	check("profile load")
+	withCurrentConfig(t, cfg)
+	ports := freeLoopbackPorts(t, 2)
+	cfg.General.MixedPort, cfg.General.SocksPort = ports[0], ports[1]
+	previousLAN, previousAddress := listener.AllowLan(), listener.BindAddress()
+	t.Cleanup(func() {
+		listener.SetAllowLan(previousLAN)
+		listener.SetBindAddress(previousAddress)
+	})
+	stopAfter(t)
+	checkListeners := func() {
+		t.Helper()
+		if listener.AllowLan() || listener.BindAddress() != "127.0.0.1" {
+			t.Fatal("listener did not retain the Android binding")
+		}
+		for _, port := range ports {
+			if !accepts(loopback(port)) {
+				t.Fatalf("local proxy port %d is unavailable", port)
+			}
+		}
+	}
+	handleStartListener()
+	checkListeners()
+	cfg.General.BindAddress = "::"
+	allowLan := true
+	if err := updateConfig(&UpdateParams{AllowLan: &allowLan}); err != nil {
+		t.Fatal(err)
+	}
+	check("live update")
+	checkListeners()
+	handleStopListener()
+	handleStartListener()
+	checkListeners()
+}
+
 func TestUpdateConfigAppliesAllowLan(t *testing.T) {
 	withCurrentConfig(t, &config.Config{General: &config.General{}, Controller: &config.Controller{}})
 	allowLan := true
@@ -135,8 +190,8 @@ func TestUpdateConfigAppliesAllowLan(t *testing.T) {
 		t.Fatalf("updateConfig error: %v", err)
 	}
 
-	if !currentConfig.General.AllowLan {
-		t.Error("AllowLan stayed false; the patched value never reached the general config")
+	if currentConfig.General.AllowLan == isAndroid {
+		t.Error("LAN access should follow the patch only on desktop")
 	}
 }
 

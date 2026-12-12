@@ -304,6 +304,33 @@ void main() {
     );
   });
 
+  testWidgets('a saved profile at the device limit shows all three links', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      subscription: _profile.copyWith(
+        providerHeaders: const {
+          'x-hwid-max-devices-reached': 'true',
+          'support-url': 'https://help.example.com',
+          'account-url': 'https://cabinet.example.com',
+          'bot-url': 'tg://resolve?domain=example_bot',
+        },
+      ),
+    );
+    final l10n = currentAppLocalizations;
+    for (final label in [l10n.nurBot, l10n.nurCabinet, l10n.support]) {
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('nur-help-action')),
+          matching: find.text(label),
+        ),
+        findsOneWidget,
+      );
+    }
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a plan with time left has no help action', (tester) async {
     final nextWeek = DateTime.now().add(const Duration(days: 7));
     await pump(

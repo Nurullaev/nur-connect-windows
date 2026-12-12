@@ -70,81 +70,86 @@ class AboutView extends ConsumerWidget {
     return CommonScaffold(
       isLoading: isLoading,
       title: appLocalizations.about,
-      body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 16).copyWith(
-          top: context.contentTopPadding,
-          bottom: 32 + context.bottomInset,
+      body: Padding(
+        padding: EdgeInsets.only(
+          top: system.isAndroid ? context.contentTopPadding : 0,
         ),
-        children: [
-          _AboutHero(
-            isCheckingUpdate: isLoading,
-            onCheckUpdate: () {
-              _checkUpdate(context, ref);
-            },
-            onEnterDeveloperMode: () {
-              ref
-                  .read(appSettingProvider.notifier)
-                  .update((state) => state.copyWith(developerMode: true));
-              context.showNotifier(
-                appLocalizations.developerModeEnableTip,
-                level: MessageLevel.success,
-              );
-            },
-            onEasterEgg: () => _showEasterEgg(context),
-            onUnlockFullSettings: ref.watch(simpleModeProvider)
-                ? () {
-                    ref.read(fullSettingsUnlockedProvider.notifier).value =
-                        true;
-                    context.showNotifier(
-                      appLocalizations.fullSettingsUnlocked,
-                      level: MessageLevel.success,
-                    );
-                  }
-                : null,
+        child: ListView(
+          padding: const EdgeInsets.symmetric(horizontal: 16).copyWith(
+            top: system.isAndroid ? 0 : context.contentTopPadding,
+            bottom: 32 + context.bottomInset,
           ),
-          const SizedBox(height: 8),
-          generateSection(
-            title: appLocalizations.more,
-            items: [
-              _buildLinkItem(
-                glyph: AppGlyphs.globe,
-                title: appLocalizations.website,
-                url: productWebsite,
-                label: 'nurconnect.app',
-              ),
-              _buildLinkItem(
-                glyph: AppGlyphs.code,
-                title: appLocalizations.project,
-                url: 'https://github.com/$repository',
-                label: 'github.com/$repository',
-              ),
-              _buildLinkItem(
-                glyph: AppGlyphs.link,
-                title: appLocalizations.originalRepository,
-                url: 'https://github.com/$_upstreamRepository',
-                label: 'github.com/$_upstreamRepository',
-              ),
-              _buildLinkItem(
-                glyph: AppGlyphs.cpu,
-                title: appLocalizations.core,
-                url: 'https://github.com/$_coreRepository',
-                label: 'github.com/$_coreRepository',
-              ),
-              _buildLinkItem(
-                glyph: AppGlyphs.code,
-                title: 'FlClashX',
-                url: 'https://github.com/$_baseRepository',
-                label: 'github.com/$_baseRepository',
-              ),
-              _buildLinkItem(
-                glyph: AppGlyphs.link,
-                title: appLocalizations.forkAuthor,
-                url: 'https://github.com/pluralplay',
-                label: 'github.com/pluralplay',
-              ),
-            ],
-          ),
-        ],
+          children: [
+            _AboutHero(
+              isCheckingUpdate: isLoading,
+              onCheckUpdate: () {
+                _checkUpdate(context, ref);
+              },
+              onEnterDeveloperMode: () {
+                ref
+                    .read(appSettingProvider.notifier)
+                    .update((state) => state.copyWith(developerMode: true));
+                context.showNotifier(
+                  appLocalizations.developerModeEnableTip,
+                  level: MessageLevel.success,
+                );
+              },
+              onEasterEgg: () => _showEasterEgg(context),
+              onUnlockFullSettings: ref.watch(simpleModeProvider)
+                  ? () {
+                      ref.read(fullSettingsUnlockedProvider.notifier).value =
+                          true;
+                      context.showNotifier(
+                        appLocalizations.fullSettingsUnlocked,
+                        level: MessageLevel.success,
+                      );
+                    }
+                  : null,
+            ),
+            const SizedBox(height: 8),
+            generateSection(
+              title: appLocalizations.more,
+              items: [
+                _buildLinkItem(
+                  glyph: AppGlyphs.globe,
+                  title: appLocalizations.website,
+                  url: productWebsite,
+                  label: 'nurconnect.app',
+                ),
+                _buildLinkItem(
+                  glyph: AppGlyphs.code,
+                  title: appLocalizations.project,
+                  url: 'https://github.com/$repository',
+                  label: 'github.com/$repository',
+                ),
+                _buildLinkItem(
+                  glyph: AppGlyphs.link,
+                  title: appLocalizations.originalRepository,
+                  url: 'https://github.com/$_upstreamRepository',
+                  label: 'github.com/$_upstreamRepository',
+                ),
+                _buildLinkItem(
+                  glyph: AppGlyphs.cpu,
+                  title: appLocalizations.core,
+                  url: 'https://github.com/$_coreRepository',
+                  label: 'github.com/$_coreRepository',
+                ),
+                _buildLinkItem(
+                  glyph: AppGlyphs.code,
+                  title: 'FlClashX',
+                  url: 'https://github.com/$_baseRepository',
+                  label: 'github.com/$_baseRepository',
+                ),
+                _buildLinkItem(
+                  glyph: AppGlyphs.link,
+                  title: appLocalizations.forkAuthor,
+                  url: 'https://github.com/pluralplay',
+                  label: 'github.com/pluralplay',
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -208,7 +213,7 @@ class _AboutHero extends ConsumerWidget {
           ),
           const SizedBox(height: 20),
           Text(
-            appName,
+            system.isAndroid ? androidProductName : appName,
             style: AppTextStyle.title2.of(context, emphasized: true),
           ),
           const SizedBox(height: 10),
@@ -239,7 +244,11 @@ class _AboutHero extends ConsumerWidget {
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
             child: Text(
-              system.isMacOS ? appLocalizations.descMacos : appLocalizations.desc,
+              system.isAndroid
+                  ? appLocalizations.descAndroid
+                  : system.isMacOS
+                  ? appLocalizations.descMacos
+                  : appLocalizations.desc,
               textAlign: TextAlign.center,
               style: AppTextStyle.subheadline
                   .of(context)

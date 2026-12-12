@@ -531,6 +531,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "desc": MessageLookupByLibrary.simpleMessage(
       "Mihomo 기반의 Windows용 프록시 클라이언트로, 오픈 소스이고 광고가 없습니다.",
     ),
+    "descAndroid": MessageLookupByLibrary.simpleMessage(
+      "Mihomo 기반의 Android용 프록시 클라이언트로, 오픈 소스이고 광고가 없습니다.",
+    ),
     "descMacos": MessageLookupByLibrary.simpleMessage(
       "Mihomo 기반의 macOS용 프록시 클라이언트로, 오픈 소스이고 광고가 없습니다.",
     ),
@@ -1100,6 +1103,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "연결 모드를 변경하려면 연결을 해제하세요.",
     ),
     "nurHomeSubtitle": MessageLookupByLibrary.simpleMessage("구독, 서버 및 연결"),
+    "nurImportBadGateway": MessageLookupByLibrary.simpleMessage(
+      "구독을 불러올 수 없습니다(HTTP 502). 링크 전체를 복사했는지 확인하세요. 링크가 정확하면 나중에 다시 시도하세요.",
+    ),
     "nurImportEmptyResponse": MessageLookupByLibrary.simpleMessage(
       "서버가 빈 구독을 반환했습니다. 다시 시도하거나 제공업체에 링크를 확인하세요.",
     ),

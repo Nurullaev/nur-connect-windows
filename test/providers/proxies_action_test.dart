@@ -1093,6 +1093,63 @@ void main() {
   });
 
   group('delayTest', () {
+    test('a single retry replaces a timeout only with a real result', () async {
+      final calls = <String, int>{};
+      when(() => core.asyncTestDelay(_testUrl, any(), any())).thenAnswer((
+        invocation,
+      ) async {
+        final name = invocation.positionalArguments[1] as String;
+        final n = calls.update(name, (count) => count + 1, ifAbsent: () => 1);
+        return Delay(
+          name: name,
+          url: _testUrl,
+          value: switch (name) {
+            'HK-01' => n == 1 ? delayTimedOutValue : 71,
+            'HK-02' => delayTimedOutValue,
+            'HK-03' => -2,
+            _ => 50,
+          },
+        );
+      });
+      final container = _delayContainer(buildContainer);
+      await actionOf(container).delayTest(const [
+        _proxy,
+        Proxy(name: 'HK-02', type: 'ss'),
+        Proxy(name: 'HK-03', type: 'ss'),
+        Proxy(name: 'HK-04', type: 'ss'),
+      ]);
+      expect(calls, {'HK-01': 2, 'HK-02': 2, 'HK-03': 1, 'HK-04': 1});
+      expect(container.read(delayDataSourceProvider)[_testUrl], {
+        'HK-01': 71,
+        'HK-02': delayTimedOutValue,
+        'HK-03': -2,
+        'HK-04': 50,
+      });
+      expect(container.read(pendingDelayTestsProvider), isEmpty);
+    });
+
+    test(
+      'a cancelled test does not retry or publish a stale timeout',
+      () async {
+        final gate = Completer<Delay?>();
+        when(
+          () => core.asyncTestDelay(_testUrl, 'HK-01', any()),
+        ).thenAnswer((_) => gate.future);
+        final container = _delayContainer(buildContainer);
+        final action = actionOf(container);
+        final run = action.delayTest(const [_proxy]);
+        await Future<void>.delayed(Duration.zero);
+        action.cancelDelayTests();
+        gate.complete(
+          const Delay(name: 'HK-01', url: _testUrl, value: delayTimedOutValue),
+        );
+        await run;
+        verify(() => core.asyncTestDelay(_testUrl, 'HK-01', any())).called(1);
+        expect(container.read(delayDataSourceProvider), isEmpty);
+        expect(container.read(pendingDelayTestsProvider), isEmpty);
+      },
+    );
+
     test('measures every proxy and bumps the sort counter', () async {
       when(() => core.asyncTestDelay(_testUrl, any(), any())).thenAnswer(
         (invocation) async => Delay(

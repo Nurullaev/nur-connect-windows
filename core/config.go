@@ -163,7 +163,19 @@ func loadConfig(path string) (*config.Config, error) {
 	return withPlatformLimits(cfg), nil
 }
 
+// Full profiles and incremental updates both carry subscription defaults.
+// Android never exposes the local HTTP, mixed or SOCKS ports to the LAN.
+var localProxyOnly = isAndroid
+
+func restrictProxyBinding(g *config.General) {
+	if localProxyOnly {
+		g.AllowLan = false
+		g.BindAddress = "127.0.0.1"
+	}
+}
+
 func withPlatformLimits(cfg *config.Config) *config.Config {
+	restrictProxyBinding(cfg.General)
 	if cfg.NTP.WriteToSystem && !systemTimeWritable {
 		log.Warnln("ntp write-to-system ignored: Android does not let apps set the system time")
 		cfg.NTP.WriteToSystem = false
@@ -356,6 +368,7 @@ func updateConfig(params *UpdateParams) error {
 	if params.AllowLan != nil {
 		general.AllowLan = *params.AllowLan
 	}
+	restrictProxyBinding(general)
 	if params.FindProcessMode != nil {
 		general.FindProcessMode = *params.FindProcessMode
 		tunnel.SetFindProcessMode(general.FindProcessMode)

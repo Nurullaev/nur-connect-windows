@@ -501,6 +501,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "desc": MessageLookupByLibrary.simpleMessage(
       "基于Mihomo的Windows代理客户端，开源无广告。",
     ),
+    "descAndroid": MessageLookupByLibrary.simpleMessage(
+      "基于Mihomo的Android代理客户端，开源无广告。",
+    ),
     "descMacos": MessageLookupByLibrary.simpleMessage(
       "基于Mihomo的macOS代理客户端，开源无广告。",
     ),
@@ -1022,6 +1025,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "断开连接后才能更改连接模式。",
     ),
     "nurHomeSubtitle": MessageLookupByLibrary.simpleMessage("订阅、服务器与连接"),
+    "nurImportBadGateway": MessageLookupByLibrary.simpleMessage(
+      "无法加载订阅（HTTP 502）。请确认链接已完整复制。如果链接正确，请稍后重试。",
+    ),
     "nurImportEmptyResponse": MessageLookupByLibrary.simpleMessage(
       "服务器返回了空订阅。请重试，或向服务商确认链接。",
     ),

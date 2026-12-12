@@ -660,6 +660,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "desc": MessageLookupByLibrary.simpleMessage(
       "Прокси-клиент для Windows на основе Mihomo: с открытым исходным кодом и без рекламы.",
     ),
+    "descAndroid": MessageLookupByLibrary.simpleMessage(
+      "Прокси-клиент для Android на основе Mihomo: с открытым исходным кодом и без рекламы.",
+    ),
     "descMacos": MessageLookupByLibrary.simpleMessage(
       "Прокси-клиент для macOS на основе Mihomo: с открытым исходным кодом и без рекламы.",
     ),
@@ -1366,6 +1369,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "nurHomeSubtitle": MessageLookupByLibrary.simpleMessage(
       "Подписка, сервер и подключение",
+    ),
+    "nurImportBadGateway": MessageLookupByLibrary.simpleMessage(
+      "Не удалось загрузить подписку (HTTP 502). Проверьте, что ссылка скопирована целиком. Если она верна, повторите попытку позже.",
     ),
     "nurImportEmptyResponse": MessageLookupByLibrary.simpleMessage(
       "Сервер вернул пустую подписку. Повторите попытку или уточните ссылку у провайдера.",

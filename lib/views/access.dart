@@ -376,7 +376,8 @@ class _AccessViewState extends ConsumerState<AccessView>
           pinedList: _pinedList ?? [],
           sortType: accessControl.sort,
           isFilterNonInternetApp: accessControl.isFilterNonInternetApp,
-          isFilterSystemApp: accessControl.isFilterSystemApp,
+          // A preinstalled browser is still discoverable by name or package.
+          isFilterSystemApp: query.isEmpty && accessControl.isFilterSystemApp,
         )
         .whereMatches(query, (package) => [package.label, package.packageName])
         .toList();
@@ -413,7 +414,9 @@ class _AccessViewState extends ConsumerState<AccessView>
         searchState: AppBarSearchState(onSearch: _onSearch),
         searchActions: [?selectAllAction],
         searchInBar: true,
-        title: context.appLocalizations.appAccessControl,
+        title: system.isAndroid
+            ? context.appLocalizations.accessControl
+            : context.appLocalizations.appAccessControl,
         confirmationAction: hasChanges
             ? IconButtonData(
                 glyph: AppGlyphs.check,

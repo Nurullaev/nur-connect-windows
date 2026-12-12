@@ -9,6 +9,18 @@ import 'package:path/path.dart';
 import 'package:yaml/yaml.dart';
 
 void main() {
+  test('runtime updates cannot re-enable Android LAN from a profile', () {
+    const profile = PatchClashConfig(allowLan: true);
+    for (final platform in SupportPlatform.values) {
+      final patch = profile.toUpdateParams(
+        platform: platform,
+        authentication: const [],
+        skipCertVerify: false,
+      );
+      expect(patch.allowLan, platform != SupportPlatform.Android);
+    }
+  });
+
   test('only Android keeps the local inbound on loopback', () {
     expect(localInboundOnly(SupportPlatform.Android), isTrue);
     for (final platform in [

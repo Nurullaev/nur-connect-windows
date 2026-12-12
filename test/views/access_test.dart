@@ -216,6 +216,33 @@ void main() {
   });
 
   group('search', () {
+    testWidgets(
+      'a preinstalled Chrome is searchable without changing filters',
+      (tester) async {
+        seedAccessControl(const AccessControlProps(enable: true));
+        container.read(packagesProvider.notifier).value = [
+          ..._packages,
+          _package('com.android.chrome', label: 'Chrome', system: true),
+        ];
+        await pumpAccessView(tester);
+        final query = container.read(queryProvider(QueryTag.access).notifier);
+        expect(find.text('Chrome'), findsNothing);
+        for (final term in ['CHROME', 'com.android.chrome']) {
+          query.value = term;
+          await tester.pumpAndSettle();
+          expect(find.text('Chrome'), findsOneWidget);
+        }
+        query.value = '  ';
+        await tester.pumpAndSettle();
+        expect(find.text('Chrome'), findsNothing);
+        expect(
+          container.read(accessControlStateProvider).isFilterSystemApp,
+          isTrue,
+        );
+        await teardownView(tester);
+      },
+    );
+
     testWidgets('filters by label and by package name', (tester) async {
       seedAccessControl(const AccessControlProps(enable: true));
       await pumpAccessView(tester);

@@ -249,6 +249,16 @@ class _OnDemandViewState extends ConsumerState<OnDemandView>
     required String title,
     required Widget action,
   }) {
+    if (_isAndroid) {
+      // Long permission labels need the full width on phones.
+      return DecorationListItem(
+        title: Text(title, softWrap: true),
+        subtitle: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: action,
+        ),
+      );
+    }
     return DecorationListItem(title: TooltipLabel(title), trailing: action);
   }
 
@@ -340,6 +350,18 @@ class _OnDemandViewState extends ConsumerState<OnDemandView>
     Set<dynamic> selectedItems,
   ) {
     if (excludeSSIDs.isEmpty) {
+      if (_isAndroid) {
+        return SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Text(
+              context.appLocalizations.ssidsEmpty,
+              textAlign: TextAlign.center,
+              style: context.listSubtitleStyle,
+            ),
+          ),
+        );
+      }
       return SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: 16).copyWith(top: 12),
         sliver: SliverToBoxAdapter(
@@ -377,30 +399,36 @@ class _OnDemandViewState extends ConsumerState<OnDemandView>
     final excludeSSIDs = ref.watch(excludeSSIDsProvider);
     final selectedItems = ref.watch(itemsProvider(key));
     return CommonScaffold(
-      body: CustomScrollView(
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16,
-            ).copyWith(top: context.sectionsTopPadding),
-            sliver: SliverToBoxAdapter(child: _buildPrerequisites()),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            sliver: SliverToBoxAdapter(child: _buildExcludeSsidsHeader()),
-          ),
-          _buildExcludeSsidsList(excludeSSIDs, selectedItems),
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16,
-            ).copyWith(bottom: 16 + context.bottomInset),
-            sliver: SliverToBoxAdapter(
-              child: ListFooter(
-                text: context.appLocalizations.excludeSsidsDesc,
+      body: SafeArea(
+        top: false,
+        left: false,
+        right: false,
+        bottom: _isAndroid,
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16,
+              ).copyWith(top: context.sectionsTopPadding),
+              sliver: SliverToBoxAdapter(child: _buildPrerequisites()),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              sliver: SliverToBoxAdapter(child: _buildExcludeSsidsHeader()),
+            ),
+            _buildExcludeSsidsList(excludeSSIDs, selectedItems),
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16,
+              ).copyWith(bottom: 16 + (_isAndroid ? 0 : context.bottomInset)),
+              sliver: SliverToBoxAdapter(
+                child: ListFooter(
+                  text: context.appLocalizations.excludeSsidsDesc,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
       title: context.appLocalizations.onDemand,
     );

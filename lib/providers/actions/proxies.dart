@@ -38,7 +38,10 @@ class _DelayTestJob {
 class ProxiesAction extends _$ProxiesAction {
   CoreController get _core => ref.read(coreHandlerProvider);
 
-  final TaskPool _delayTestPool = TaskPool(maxConcurrentDelayTests);
+  // Avoid starting dozens of handshakes at once on a phone.
+  final TaskPool _delayTestPool = TaskPool(
+    system.isAndroid ? 8 : maxConcurrentDelayTests,
+  );
 
   static const ruleRefreshMinAge = Duration(minutes: 5);
 
@@ -749,11 +752,19 @@ class ProxiesAction extends _$ProxiesAction {
     }
     final asked = Stopwatch()..start();
     try {
-      final delay = await _core.getDelay(
-        target.testUrl,
-        target.proxyName,
-        job.timeout,
-      );
+      Future<Delay?> probe() =>
+          _core.getDelay(target.testUrl, target.proxyName, job.timeout);
+      var delay = await probe();
+      // Confirm a transient timeout once, against the same node and URL.
+      // Keep the spinner until the final reading and never retry a dead RPC.
+      if (!job.cancelled && delay?.value == delayTimedOutValue) {
+        asked.reset();
+        final retry = await probe();
+        if (retry == null && asked.elapsed >= silentCoreAfter) {
+          job.cancelled = true;
+        }
+        delay = retry ?? delay;
+      }
       if (delay != null && !job.cancelled) {
         setDelay(delay);
       }

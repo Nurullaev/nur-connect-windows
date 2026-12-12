@@ -151,7 +151,9 @@ class _BackupAndRestoreState extends ConsumerState<BackupAndRestore>
     final isLoading = ref.watch(loadingProvider(LoadingTag.backup_restore));
     return CommonScaffold(
       isLoading: isLoading,
-      title: appLocalizations.backupAndRestore,
+      title: system.isAndroid
+          ? appLocalizations.backup
+          : appLocalizations.backupAndRestore,
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 16).copyWith(
           top: context.sectionsTopPadding,
@@ -247,7 +249,7 @@ class _BackupAndRestoreState extends ConsumerState<BackupAndRestore>
             title: appLocalizations.options,
             items: [
               ConfigOptionsItem<RestoreStrategy>(
-                title: (l) => l.restoreStrategy,
+                title: (l) => system.isAndroid ? l.strategy : l.restoreStrategy,
                 options: RestoreStrategy.values,
                 textBuilder: (strategy) => strategy.label,
                 selector: appSettingProvider.select(

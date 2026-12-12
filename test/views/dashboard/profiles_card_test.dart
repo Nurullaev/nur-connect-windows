@@ -325,6 +325,40 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+    'switching a second profile keeps the dense name and six actions on one line',
+    (tester) async {
+      setUpProfiles([
+        _profile(1, type: ProfileType.url).copyWith(
+          label: 'Nur VPN 🌙',
+          providerHeaders: const {
+            'account-url': 'https://site.example.com',
+            'bot-url': 'https://t.me/example_bot',
+            'profile-web-page-url': 'https://sub.example.com',
+            'support-url': 'https://help.example.com',
+          },
+        ),
+        _profile(2),
+      ]);
+      await pumpCard(tester, card: const ProfilesCard(dense: true), width: 312);
+      final name = tester.getRect(
+        find.byKey(const ValueKey('profile-card-name')),
+      );
+      final swap = find.byTooltip('Switch profile');
+      expect(swap, findsOneWidget);
+      expect(tester.getRect(swap).right, lessThanOrEqualTo(name.left));
+      final more = tester.getRect(find.byKey(const ValueKey('profile-more')));
+      expect(more.center.dy, closeTo(name.center.dy, 1));
+      expect(find.byGlyph(AppGlyphs.profiles), findsNothing);
+      await tester.tap(swap);
+      await tester.pumpAndSettle();
+      await tester.tap(label('P2').last);
+      await tester.pumpAndSettle();
+      expect(container.read(currentProfileIdProvider), 2);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   test('the link glyphs share one centre line', () {
     for (final glyph in [
       AppGlyphs.globe,

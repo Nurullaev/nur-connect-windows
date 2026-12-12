@@ -40,6 +40,9 @@ String? networkErrorMessage(
       : _messageOf(failure, appLocalizations, includeDetails: includeDetails);
 }
 
+/// Return only a structured response status, never the transport diagnostic.
+int? networkResponseStatus(Object error) => _failureOf(error)?.statusCode;
+
 /// A failure a later attempt may not see: the route or the name service
 /// still coming up, a timeout, or a server that is busy for the moment.
 bool isTransientNetworkError(Object error) {

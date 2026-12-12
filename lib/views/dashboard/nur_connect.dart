@@ -399,7 +399,13 @@ class _PowerPanelState extends ConsumerState<_PowerPanel> {
         : expired
         ? (url: headers?.renewUrl, label: l10n.renew)
         : null;
-    final helpUrl = help?.url;
+    final limit = refusal == SubscriptionImportIssue.deviceLimit;
+    final links = limit && headers != null
+        ? deviceLimitActions(headers, l10n)
+        : [
+            if (help != null && help.url != null)
+              (label: help.label, url: help.url!),
+          ];
     final status = refusal != null
         ? subscriptionImportErrorMessage(
             SubscriptionImportException(refusal),
@@ -460,12 +466,20 @@ class _PowerPanelState extends ConsumerState<_PowerPanel> {
             textAlign: TextAlign.center,
             style: muted,
           ),
-        if (help != null && helpUrl != null) ...[
+        if (links.isNotEmpty) ...[
           const SizedBox(height: 14),
-          FilledButton(
+          Wrap(
             key: const ValueKey('nur-help-action'),
-            onPressed: () => dialogs.openUrl(helpUrl),
-            child: Text(help.label),
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final link in links)
+                FilledButton(
+                  onPressed: () => dialogs.openUrl(link.url),
+                  child: Text(link.label),
+                ),
+            ],
           ),
         ],
         // A phone always captures through its VPN service: nothing to pick.

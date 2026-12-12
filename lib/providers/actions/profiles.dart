@@ -701,9 +701,7 @@ class ProfilesAction extends _$ProfilesAction {
     );
   }
 
-  /// The panel's refusal with one way out. A full device list ([freeSlot])
-  /// leads to the provider's bot, then its cabinet, where an old device can be
-  /// removed; otherwise, and when neither is given, to support.
+  /// A device limit can be resolved through any link the panel provides.
   Future<void> _showPanelRefusal(
     ProviderHeaders headers, {
     required String title,
@@ -711,31 +709,44 @@ class ProfilesAction extends _$ProfilesAction {
     bool freeSlot = false,
   }) async {
     final appLocalizations = currentAppLocalizations;
-    final (String? url, String label) = switch ((
-      freeSlot,
-      headers.botUrl,
-      headers.accountUrl,
-    )) {
-      (true, final String bot, _) => (bot, appLocalizations.nurBot),
-      (true, null, final String account) => (
-        account,
-        appLocalizations.nurCabinet,
-      ),
-      _ => (headers.supportUrl ?? headers.botUrl, appLocalizations.support),
-    };
-    final text = freeSlot
-        ? '$message\n\n${appLocalizations.nurDeviceLimitFreeSlot}'
-        : message;
+    if (freeSlot) {
+      final links = deviceLimitActions(headers, appLocalizations);
+      final selected = await dialogs.showCommonDialog<String>(
+        child: Builder(
+          builder: (context) => CommonDialog(
+            title: title,
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(appLocalizations.confirm),
+              ),
+              for (final link in links.reversed)
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(link.url),
+                  child: Text(link.label),
+                ),
+            ],
+            child: SelectableText(
+              '$message\n\n${appLocalizations.nurDeviceLimitFreeSlot}',
+              style: const TextStyle(overflow: TextOverflow.visible),
+            ),
+          ),
+        ),
+      );
+      if (selected != null) await dialogs.openUrl(selected);
+      return;
+    }
+    final url = headers.supportUrl ?? headers.botUrl;
     final open = await dialogs.showMessage(
       title: title,
-      message: TextSpan(text: text),
+      message: TextSpan(text: message),
       cancelable: url != null,
       cancelText: appLocalizations.confirm,
-      confirmText: url != null ? label : appLocalizations.confirm,
+      confirmText: url != null
+          ? appLocalizations.support
+          : appLocalizations.confirm,
     );
-    if (open == true && url != null) {
-      await dialogs.openUrl(url);
-    }
+    if (open == true && url != null) await dialogs.openUrl(url);
   }
 
   /// Ids are taken up front so the list keeps the order of [links]; the share

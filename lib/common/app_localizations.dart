@@ -5,6 +5,7 @@ import 'package:fl_clash/common/subscription_import.dart';
 import 'package:fl_clash/core/desktop/launch_policy.dart';
 import 'package:fl_clash/core/method.dart';
 import 'package:fl_clash/l10n/l10n.dart';
+import 'package:fl_clash/models/provider_headers.dart';
 import 'package:fl_clash/ui/l10n.dart';
 import 'package:flutter/widgets.dart';
 
@@ -113,6 +114,30 @@ String userFacingErrorMessage(Object error, AppLocalizations appLocalizations) {
       };
 }
 
+/// Keep only distinct, usable links actually supplied by the panel.
+List<({String label, String url})> deviceLimitActions(
+  ProviderHeaders headers,
+  AppLocalizations l10n,
+) {
+  final links = <String, String>{};
+  void add(String? value, String label) {
+    if (value == null) return;
+    final url = telegramWebLink(value) ?? value;
+    final uri = Uri.tryParse(url);
+    if (uri == null ||
+        !{'https', 'http'}.contains(uri.scheme) ||
+        uri.host.isEmpty) {
+      return;
+    }
+    links.putIfAbsent(url, () => label);
+  }
+
+  add(headers.botUrl, l10n.nurBot);
+  add(headers.accountUrl, l10n.nurCabinet);
+  add(headers.supportUrl, l10n.support);
+  return [for (final link in links.entries) (label: link.value, url: link.key)];
+}
+
 /// Import failures must not expose a URL token or a line of a downloaded config.
 /// A [firstImport] has no saved profile to keep, so it is not promised one.
 String subscriptionImportErrorMessage(
@@ -139,6 +164,9 @@ String subscriptionImportErrorMessage(
   }
   if (error is AgeSecretKeyRequiredException) {
     return l10n.ageSecretKeyRequiredTip;
+  }
+  if (firstImport && networkResponseStatus(error) == 502) {
+    return l10n.nurImportBadGateway;
   }
   return networkErrorMessage(error, l10n, includeDetails: false) ??
       l10n.nurImportFailed;

@@ -1136,6 +1136,16 @@ class AppLocalizations {
     );
   }
 
+  /// `An Android proxy client based on Mihomo, open-source and ad-free.`
+  String get descAndroid {
+    return Intl.message(
+      'An Android proxy client based on Mihomo, open-source and ad-free.',
+      name: 'descAndroid',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Starting VPN…`
   String get startVpn {
     return Intl.message('Starting VPN…', name: 'startVpn', desc: '', args: []);
@@ -8871,6 +8881,16 @@ class AppLocalizations {
     return Intl.message(
       'The link is incomplete. Copy all of it — it starts with https://',
       name: 'nurImportMissingScheme',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Couldn’t load the subscription (HTTP 502). Check that you copied the whole link. If it’s correct, try again later.`
+  String get nurImportBadGateway {
+    return Intl.message(
+      'Couldn’t load the subscription (HTTP 502). Check that you copied the whole link. If it’s correct, try again later.',
+      name: 'nurImportBadGateway',
       desc: '',
       args: [],
     );

@@ -90,11 +90,9 @@ Future<void> _deleteProfile(
 
 const _nearlyUsedShare = 0.9;
 
-/// The name row already carries the way to other profiles, so the header
-/// keeps only the panel's links. They stay a touch above the default glyph
-/// but sit close together, so a long provider name still fits beside them.
-const _actionGlyphSize = 19.0;
-const _actionBoxSize = 28.0;
+// Keep all six provider actions beside the name on the Android dashboard.
+const _regularActions = (glyph: 19.0, box: 28.0);
+const _phoneActions = (glyph: 16.0, box: 24.0);
 
 const _soonDays = 7;
 
@@ -128,8 +126,15 @@ class ProfilesCard extends ConsumerWidget {
     final name = mobile || !compact
         ? AppTextStyle.headline
         : AppTextStyle.callout;
+    final actionSize = dense && system.isAndroid
+        ? _phoneActions
+        : _regularActions;
     final sync = profile != null && profile.type == ProfileType.url
-        ? _SyncButton(key: ValueKey(profile.id), profile: profile)
+        ? _SyncButton(
+            key: ValueKey(profile.id),
+            profile: profile,
+            size: actionSize,
+          )
         : null;
     // Provider links, in this order: site (the provider's web cabinet from
     // account-url), bot, subscription page (profile-web-page-url), support.
@@ -140,8 +145,8 @@ class ProfilesCard extends ConsumerWidget {
             key: const ValueKey('profile-site'),
             glyph: AppGlyphs.globe,
             tooltip: appLocalizations.website,
-            iconSize: _actionGlyphSize,
-            boxSize: _actionBoxSize,
+            iconSize: actionSize.glyph,
+            boxSize: actionSize.box,
             onPressed: () => dialogs.openUrl(siteUrl),
           );
     final subscriptionPageUrl = profile?.headers.webPageUrl;
@@ -151,8 +156,8 @@ class ProfilesCard extends ConsumerWidget {
             key: const ValueKey('profile-subscription-page'),
             glyph: AppGlyphs.link,
             tooltip: appLocalizations.nurSubscriptionPage,
-            iconSize: _actionGlyphSize,
-            boxSize: _actionBoxSize,
+            iconSize: actionSize.glyph,
+            boxSize: actionSize.box,
             onPressed: () => dialogs.openUrl(subscriptionPageUrl),
           );
     final botUrl = profile?.headers.botUrl;
@@ -162,8 +167,8 @@ class ProfilesCard extends ConsumerWidget {
             key: const ValueKey('profile-bot'),
             glyph: AppGlyphs.send,
             tooltip: appLocalizations.nurBot,
-            iconSize: _actionGlyphSize,
-            boxSize: _actionBoxSize,
+            iconSize: actionSize.glyph,
+            boxSize: actionSize.box,
             onPressed: () => dialogs.openUrl(botUrl),
           );
     final supportUrl = profile?.headers.supportUrl;
@@ -172,11 +177,14 @@ class ProfilesCard extends ConsumerWidget {
         : DashboardIconButton(
             glyph: AppGlyphs.support,
             tooltip: appLocalizations.support,
-            iconSize: _actionGlyphSize,
-            boxSize: _actionBoxSize,
+            iconSize: actionSize.glyph,
+            boxSize: actionSize.box,
             onPressed: () => dialogs.openUrl(supportUrl),
           );
-    final swap = profile != null && switchable
+    // On a phone the switch replaces the decorative icon, leaving the
+    // full single-profile name width beside the six actions.
+    final leadingSwitch = dense && mobile && switchable && profile != null;
+    final swap = profile != null && switchable && !leadingSwitch
         ? SizedBox(
             height: name.leading,
             child: DashboardIconButton(
@@ -197,8 +205,8 @@ class ProfilesCard extends ConsumerWidget {
                 key: const ValueKey('profile-more'),
                 glyph: AppGlyphs.more,
                 tooltip: appLocalizations.more,
-                iconSize: _actionGlyphSize,
-                boxSize: _actionBoxSize,
+                iconSize: actionSize.glyph,
+                boxSize: actionSize.box,
                 onPressed: open,
               ),
               popupBuilder: (_) => CommonPopupMenu(
@@ -218,6 +226,14 @@ class ProfilesCard extends ConsumerWidget {
                 ],
               ),
             );
+      final actions = <Widget>[
+        ?site,
+        ?bot,
+        ?subscriptionPage,
+        ?support,
+        ?sync,
+        ?more,
+      ];
       final rule = Divider(
         height: 1,
         thickness: 1,
@@ -233,13 +249,21 @@ class ProfilesCard extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Row(
-              spacing: 8,
+              spacing: leadingSwitch ? 5 : 8,
               children: [
-                GlyphIcon(
-                  AppGlyphs.profiles,
-                  size: DashboardCardHeader.glyphSize,
-                  color: context.colorScheme.onSurfaceVariant,
-                ),
+                if (leadingSwitch)
+                  DashboardIconButton(
+                    glyph: AppGlyphs.swap,
+                    tooltip: appLocalizations.switchProfile,
+                    boxSize: _phoneActions.box,
+                    onPressed: () => showProfilesSheet(context),
+                  )
+                else
+                  GlyphIcon(
+                    AppGlyphs.profiles,
+                    size: DashboardCardHeader.glyphSize,
+                    color: context.colorScheme.onSurfaceVariant,
+                  ),
                 Expanded(
                   child: Row(
                     children: [
@@ -259,18 +283,7 @@ class ProfilesCard extends ConsumerWidget {
                     ],
                   ),
                 ),
-                // One tight group: the row's spacing is for the name.
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ?site,
-                    ?bot,
-                    ?subscriptionPage,
-                    ?support,
-                    ?sync,
-                    ?more,
-                  ],
-                ),
+                Row(mainAxisSize: MainAxisSize.min, children: actions),
               ],
             ),
             if (hasFigures) ...[
@@ -343,7 +356,9 @@ const _rowGap = 12.0;
 /// Spins while the update runs and shows a green check for a moment once
 /// it went through.
 class _SyncButton extends ConsumerStatefulWidget {
-  const _SyncButton({super.key, required this.profile});
+  const _SyncButton({super.key, required this.profile, required this.size});
+
+  final ({double glyph, double box}) size;
 
   static const doneDuration = Duration(seconds: 1);
   static const switchDuration = Duration(milliseconds: 150);
@@ -386,17 +401,17 @@ class _SyncButtonState extends ConsumerState<_SyncButton> {
     );
     final done = _doneTimer != null;
     final Widget child = isUpdating
-        ? const SizedBox.square(
-            key: ValueKey('updating'),
-            dimension: _actionBoxSize,
-            child: Center(child: CommonCircleLoading(size: 16)),
+        ? SizedBox.square(
+            key: const ValueKey('updating'),
+            dimension: widget.size.box,
+            child: const Center(child: CommonCircleLoading(size: 16)),
           )
         : DashboardIconButton(
             key: ValueKey(done),
             glyph: done ? AppGlyphs.check : AppGlyphs.sync,
             tooltip: appLocalizations.update,
-            iconSize: _actionGlyphSize,
-            boxSize: _actionBoxSize,
+            iconSize: widget.size.glyph,
+            boxSize: widget.size.box,
             color: done ? context.colorScheme.success : null,
             onPressed: _sync,
           );

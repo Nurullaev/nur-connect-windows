@@ -3,11 +3,44 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/core/method.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('a 502 suggests checking the link only for a first import', () async {
+    final l10n = await AppLocalizations.load(const Locale('ru'));
+    final request = RequestOptions(path: 'https://example.test/private-token');
+    final error = DioException.badResponse(
+      statusCode: 502,
+      requestOptions: request,
+      response: Response(requestOptions: request, statusCode: 502),
+    );
+    final message = subscriptionImportErrorMessage(
+      error,
+      l10n,
+      firstImport: true,
+    );
+    const coreError = CoreMethodException(
+      code: 'request_bad_response',
+      message: 'Bad Gateway: private-token',
+      details: {'statusCode': 502},
+    );
+    expect(
+      subscriptionImportErrorMessage(coreError, l10n, firstImport: true),
+      message,
+    );
+    expect(message, contains('502'));
+    expect(message, contains('ссылка'));
+    expect(message, isNot(contains('private-token')));
+    expect(
+      subscriptionImportErrorMessage(error, l10n),
+      l10n.networkServerError(502),
+    );
+    expect(isTransientNetworkError(error), isTrue);
+  });
+
   test('normalizes direct, OS, clipboard and QR imports consistently', () {
     const url = 'https://example.test/sub/private?key=one%2Btwo';
     final wrapped = Uri(

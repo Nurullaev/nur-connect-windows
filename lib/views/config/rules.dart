@@ -119,7 +119,9 @@ class _AddedRulesViewState extends ConsumerState<AddedRulesView> {
             }
           : null,
       child: CommonScaffold(
-        title: appLocalizations.addedRules,
+        title: system.isAndroid
+            ? appLocalizations.rules
+            : appLocalizations.addedRules,
         searchState: AppBarSearchState(onSearch: _handleSearch),
         actions: [
           if (!isSelecting)

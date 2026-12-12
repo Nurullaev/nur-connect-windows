@@ -114,6 +114,29 @@ void main() {
     expect(find.byGlyph(AppGlyphs.delete), findsNothing);
   });
 
+  testWidgets(
+    'Android keeps the empty SSID label above three-button navigation',
+    (tester) async {
+      tester.view.padding = const FakeViewPadding(bottom: 48);
+      tester.view.viewPadding = const FakeViewPadding(bottom: 48);
+      addTearDown(tester.view.resetPadding);
+      addTearDown(tester.view.resetViewPadding);
+      await pumpView(
+        tester,
+        isAndroid: true,
+        locale: const Locale('ru'),
+        size: const Size(360, 800),
+      );
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(OnDemandView)),
+      );
+      final label = find.text(l10n.ssidsEmpty);
+      expect(label, findsOneWidget);
+      expect(tester.getBottomLeft(label).dy, lessThanOrEqualTo(752));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('every excluded SSID is rendered', (tester) async {
     await pumpView(tester, ssids: ['Home', 'Office']);
 
@@ -266,6 +289,35 @@ void main() {
 
     expect(find.text('Location permission required'), findsOneWidget);
     expect(find.text('Go'), findsOneWidget);
+  });
+
+  testWidgets('Russian permissions stay above their actions on a phone', (
+    tester,
+  ) async {
+    await pumpView(
+      tester,
+      isAndroid: true,
+      locale: const Locale('ru'),
+      size: const Size(320, 740),
+    );
+    final l10n = AppLocalizations.of(tester.element(find.byType(OnDemandView)));
+    for (final title in [
+      l10n.ignoreBatteryOptimization,
+      l10n.locationPermission,
+    ]) {
+      final label = find.text(title);
+      final item = find.ancestor(of: label, matching: find.byType(ListTile));
+      final button = find.descendant(
+        of: item,
+        matching: find.byType(FilledButton),
+      );
+      expect(tester.widget<Text>(label).overflow, isNot(TextOverflow.ellipsis));
+      expect(
+        tester.getBottomLeft(label).dy,
+        lessThanOrEqualTo(tester.getTopLeft(button).dy),
+      );
+    }
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('Android also asks to be left out of battery optimization', (

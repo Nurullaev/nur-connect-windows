@@ -540,6 +540,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "desc": MessageLookupByLibrary.simpleMessage(
       "MihomoベースのWindows向けプロキシクライアント。オープンソースで広告もありません。",
     ),
+    "descAndroid": MessageLookupByLibrary.simpleMessage(
+      "MihomoベースのAndroid向けプロキシクライアント。オープンソースで広告もありません。",
+    ),
     "descMacos": MessageLookupByLibrary.simpleMessage(
       "MihomoベースのmacOS向けプロキシクライアント。オープンソースで広告もありません。",
     ),
@@ -1120,6 +1123,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "nurHomeSubtitle": MessageLookupByLibrary.simpleMessage(
       "サブスクリプション、サーバー、接続",
+    ),
+    "nurImportBadGateway": MessageLookupByLibrary.simpleMessage(
+      "サブスクリプションを読み込めませんでした（HTTP 502）。リンク全体をコピーしたか確認してください。正しい場合は後でもう一度お試しください。",
     ),
     "nurImportEmptyResponse": MessageLookupByLibrary.simpleMessage(
       "サーバーが空のサブスクリプションを返しました。もう一度お試しいただくか、プロバイダーにリンクをご確認ください。",

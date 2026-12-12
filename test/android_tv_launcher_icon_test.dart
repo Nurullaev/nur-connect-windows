@@ -13,6 +13,19 @@ String _androidAttribute(String source, String element, String attribute) {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('the quick settings tile uses the Nur service icon', () {
+    final manifest = File(
+      'android/app/src/main/AndroidManifest.xml',
+    ).readAsStringSync();
+    final tile = RegExp(
+      r'<service\b[^>]*android:name="\.TileService"[^>]*>',
+    ).firstMatch(manifest)!;
+    expect(
+      _androidAttribute(tile[0]!, 'service', 'icon'),
+      '@drawable/ic_service',
+    );
+  });
+
   test('TV launcher icons meet density-specific minimum sizes', () async {
     const expectedSizes = {
       'mdpi': 80,

@@ -85,7 +85,7 @@ void main() {
     expect(tester.takeException(), null);
   });
 
-  testWidgets('a full plan explains how to free a place and leads to the bot', (
+  testWidgets('a full plan offers bot, cabinet and support together', (
     tester,
   ) async {
     await pumpHost(tester);
@@ -103,7 +103,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining(l10n.nurDeviceLimitFreeSlot), findsOneWidget);
     expect(find.widgetWithText(TextButton, l10n.nurBot), findsOneWidget);
-    expect(find.widgetWithText(TextButton, l10n.support), findsNothing);
+    expect(find.widgetWithText(TextButton, l10n.nurCabinet), findsOneWidget);
+    expect(find.widgetWithText(TextButton, l10n.support), findsOneWidget);
     await tester.tap(find.widgetWithText(TextButton, l10n.confirm));
     await tester.pumpAndSettle();
 
@@ -113,6 +114,26 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.widgetWithText(TextButton, l10n.nurCabinet), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, l10n.confirm));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a refusal omits duplicate and unusable links', (tester) async {
+    await pumpHost(tester);
+    final l10n = currentAppLocalizations;
+    notice(
+      _profile(
+        limit: true,
+        bot: 'https://t.me/example_bot',
+        account: 'https://t.me/example_bot',
+        support: 'javascript:example',
+      ),
+      manual: true,
+    );
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextButton, l10n.nurBot), findsOneWidget);
+    expect(find.widgetWithText(TextButton, l10n.nurCabinet), findsNothing);
+    expect(find.widgetWithText(TextButton, l10n.support), findsNothing);
     await tester.tap(find.widgetWithText(TextButton, l10n.confirm));
     await tester.pumpAndSettle();
   });
