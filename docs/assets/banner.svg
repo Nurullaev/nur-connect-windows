@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
-<title id="title">Nur Connect for Windows</title><desc id="desc">Open-source Mihomo client for Windows in black and gold. Nur Connect.</desc>
+<title id="title">Nur Connect for Windows, macOS and Android</title><desc id="desc">Open-source Mihomo client for Windows, macOS and Android in black and gold. Nur Connect.</desc>
 <defs>
 <radialGradient id="glow" cx="0.82" cy="0.5" r="0.5"><stop stop-color="#E0A045" stop-opacity=".22"/><stop offset="1" stop-color="#E0A045" stop-opacity="0"/></radialGradient>
 <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#F5D08A"/><stop offset="1" stop-color="#C69F5A"/></linearGradient>
@@ -8,7 +8,7 @@
 <rect width="1200" height="320" rx="24" fill="#050505"/>
 <rect width="1200" height="320" rx="24" fill="url(#glow)"/>
 <rect x=".5" y=".5" width="1199" height="319" rx="23.5" fill="none" stroke="#242424"/>
-<text x="62" y="78" fill="#9C968C" font-family="Segoe UI,Arial,sans-serif" font-size="15" letter-spacing="4">WINDOWS · MIHOMO · OPEN SOURCE</text>
+<text x="62" y="78" fill="#9C968C" font-family="Segoe UI,Arial,sans-serif" font-size="15" letter-spacing="4">WINDOWS · macOS · ANDROID  /  OPEN SOURCE</text>
 <text x="58" y="166" fill="url(#gold)" font-family="Georgia,serif" font-size="72" letter-spacing="2">Nur Connect</text>
 <text x="62" y="216" fill="#F2EEE8" font-family="Segoe UI,Arial,sans-serif" font-size="22">Your subscription. Your server. One connection.</text>
 <path d="M62 262H700" stroke="#C69F5A" stroke-opacity=".35"/>

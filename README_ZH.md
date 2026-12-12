@@ -1,10 +1,26 @@
-<p align="center"><img src="docs/assets/banner.svg" alt="Nur Connect for Windows" width="100%"></p>
+<p align="center"><img src="docs/assets/banner.svg" alt="Nur Connect · Windows · macOS · Android" width="100%"></p>
 
-<p align="center"><a href="README.md">Русский</a> · <a href="README_EN.md">English</a> · <a href="https://nurconnect.app">官网</a></p>
+<p align="center"><a href="README.md">Русский</a> · <a href="README_EN.md">English</a> · <a href="https://nurconnect.app">官网</a> · <a href="docs/windows/roadmap.md">Windows 路线图</a></p>
 
-# Nur Connect Windows 版
+# Nur Connect 适用于 Windows、macOS 和 Android
 
-订阅、服务器和一键连接，采用 Nur Connect 的黑金风格。基于 [FlClashX](https://github.com/pluralplay/FlClashX)、[FlClash](https://github.com/chen08209/FlClash) 和 [Mihomo](https://github.com/MetaCubeX/mihomo) 的独立 Windows 客户端。
+添加 Mihomo 订阅，选择服务器，即可一键连接。Android 版名为 **Nur Connect M**。基于 [FlClashX](https://github.com/pluralplay/FlClashX)、[FlClash](https://github.com/chen08209/FlClash) 和 [Mihomo](https://github.com/MetaCubeX/mihomo) 的独立客户端。
+
+## 下载
+
+| 平台 | 系统要求 | 文件 |
+| --- | --- | --- |
+| Windows | 10 和 11 · x64 | [EXE 安装程序](https://github.com/Nurullaev/nur-connect-windows/releases/latest/download/NurConnect-windows-amd64-setup.exe) · [ZIP 便携版](https://github.com/Nurullaev/nur-connect-windows/releases/latest/download/NurConnect-windows-amd64.zip) |
+| macOS | 13 及以上 · Intel 和 Apple Silicon | [通用版 DMG](https://github.com/Nurullaev/nur-connect-windows/releases/latest/download/NurConnect-macos-universal.dmg) |
+| Android · Nur Connect M | 7 及以上 · ARM64 | [APK](https://github.com/Nurullaev/nur-connect-windows/releases/latest/download/NurConnect-M-android-arm64-v8a.apk) |
+
+[最新版本和 SHA-256 校验值](https://github.com/Nurullaev/nur-connect-windows/releases/latest) · [1.0.12 更新说明](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.12)
+
+- **Windows** 安装程序尚未签名，可能会出现 SmartScreen 提示。
+- **macOS** 1.0.12 版尚未使用 Developer ID 签名，也未通过 Apple 公证。请参阅[首次启动说明（俄语）](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.12)。
+- **Android** 安装 APK 时，系统可能会要求允许从当前来源安装应用。
+
+在 1.0.12 版中，“仅代理”表示只有配置了本地代理的应用才会通过它连接。Windows 版可适应显示缩放，并在断开连接后恢复之前的系统代理设置。
 
 <p align="center">
   <img src="docs/assets/screenshots/home-wide-en.png" alt="Nur Connect 首页（已连接）" width="100%">
@@ -16,6 +32,8 @@
 </p>
 
 <sub>截图使用演示订阅。</sub>
+
+## Windows 版功能
 
 - **一键连接**：未连接时为虚线圆环，连接中为流动的金色弧线，连接后圆环点亮并显示时长与速度。
 - **VPN 或代理**：按钮下方可切换 VPN (TUN) / 代理，默认 VPN。
@@ -33,9 +51,9 @@
 - **独立安装**：独立的进程、服务、数据目录和导入协议，可与 FlClashX 并存。
 - 已翻译为俄语、英语、西班牙语、法语、日语、韩语和中文。
 
-最新版本见[最新发布](https://github.com/Nurullaev/nur-connect-windows/releases/latest)，提供 x64 安装程序、便携 ZIP、源代码和校验文件。之后应用会自动提示“更新 / 稍后”。请参阅[路线图](docs/windows/roadmap.md)。安装程序暂未进行代码签名，Windows 可能显示 SmartScreen 提示。
+如果仍在使用 **Nur Connect Pre**，请另行安装最新的 Windows 版并重新添加订阅。确认连接正常后即可卸载预览版。
 
-安装过 0.1.0-pre 预览版？它是独立的应用“Nur Connect Pre”，有自己的更新渠道，不会自动升级到 1.0.0。请安装 1.0.0，重新添加订阅，然后在“设置 → 应用”中卸载 Nur Connect Pre。
+## 构建 Windows 版
 
 在 Windows 上安装 Flutter、Go、Rust MSVC（本机 API 使用 `1.99.0`）、Visual Studio C++/CMake/Windows SDK/ATL 和 Inno Setup 6 后：
 
@@ -50,4 +68,4 @@ dart setup.dart windows --env stable --arch amd64
 
 构建产物位于 `dist/`。仅生成便携压缩包可添加 `--targets zip`。
 
-采用 [GNU GPL v3](LICENSE) 许可证，保留原作者及第三方许可信息，详情见 [NOTICE](NOTICE.md)。基础版本：FlClashX `a9bbb66f6aec3e47359819c93976148a1d270e23`、Mihomo `v1.19.35`。本项目与同名移动端项目分开开发，并非上游官方发行版。
+采用 [GNU GPL v3](LICENSE) 许可证，保留原作者及第三方许可信息，详情见 [NOTICE](NOTICE.md)。基础版本：FlClashX `a9bbb66f6aec3e47359819c93976148a1d270e23`、Mihomo `v1.19.35`。本项目并非上游官方发行版。

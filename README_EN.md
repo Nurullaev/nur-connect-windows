@@ -1,11 +1,27 @@
-<p align="center"><img src="docs/assets/banner.svg" alt="Nur Connect for Windows" width="100%"></p>
+<p align="center"><img src="docs/assets/banner.svg" alt="Nur Connect · Windows · macOS · Android" width="100%"></p>
 
-<p align="center"><a href="README.md">Русский</a> · <a href="README_ZH.md">简体中文</a> · <a href="https://nurconnect.app">Website</a> · <a href="https://github.com/Nurullaev/nur-connect-windows/releases">Releases</a></p>
+<p align="center"><a href="README.md">Русский</a> · <a href="README_ZH.md">简体中文</a> · <a href="https://nurconnect.app">Website</a> · <a href="https://github.com/Nurullaev/nur-connect-windows/releases">Releases</a> · <a href="docs/windows/roadmap.md">Windows roadmap</a></p>
 
-# Nur Connect for Windows
+# Nur Connect for Windows, macOS and Android
 
-Your subscription, your server and one button to connect, in Nur Connect's black and gold.
-An independent Windows client built on [FlClashX](https://github.com/pluralplay/FlClashX), [FlClash](https://github.com/chen08209/FlClash) and [Mihomo](https://github.com/MetaCubeX/mihomo).
+Add a Mihomo subscription, choose a server and connect in one click. The Android app is called **Nur Connect M**.
+An independent client built on [FlClashX](https://github.com/pluralplay/FlClashX), [FlClash](https://github.com/chen08209/FlClash) and [Mihomo](https://github.com/MetaCubeX/mihomo).
+
+## Download
+
+| Platform | Requirements | File |
+| --- | --- | --- |
+| Windows | 10 and 11 · x64 | [EXE installer](https://github.com/Nurullaev/nur-connect-windows/releases/latest/download/NurConnect-windows-amd64-setup.exe) · [Portable ZIP](https://github.com/Nurullaev/nur-connect-windows/releases/latest/download/NurConnect-windows-amd64.zip) |
+| macOS | 13 or later · Intel and Apple Silicon | [Universal DMG](https://github.com/Nurullaev/nur-connect-windows/releases/latest/download/NurConnect-macos-universal.dmg) |
+| Android · Nur Connect M | 7 or later · ARM64 | [APK](https://github.com/Nurullaev/nur-connect-windows/releases/latest/download/NurConnect-M-android-arm64-v8a.apk) |
+
+[Latest release and SHA-256 checksums](https://github.com/Nurullaev/nur-connect-windows/releases/latest) · [What changed in 1.0.12](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.12)
+
+- **Windows.** The installer is unsigned and may trigger a SmartScreen warning.
+- **macOS.** Version 1.0.12 has no Developer ID signature or Apple notarization. See the [first launch instructions in Russian](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.12).
+- **Android.** Android may ask you to allow APK installation from the selected source.
+
+In 1.0.12, “Proxy only” means that only apps configured to use the local proxy send traffic through it. On Windows, the app adapts to display scaling and restores your previous system proxy settings when you disconnect.
 
 <p align="center">
   <img src="docs/assets/screenshots/home-wide-en.png" alt="Nur Connect home screen, connected" width="100%">
@@ -17,6 +33,8 @@ An independent Windows client built on [FlClashX](https://github.com/pluralplay/
 </p>
 
 <sub>Screenshots use a demo subscription.</sub>
+
+## Windows features
 
 - **One button.** A dashed ring when idle, a running gold arc while connecting, and a lit ring with the time and speed once connected.
 - **VPN or proxy.** A VPN (TUN) / Proxy switch under the button; VPN by default.
@@ -34,9 +52,9 @@ An independent Windows client built on [FlClashX](https://github.com/pluralplay/
 - **Installs on its own.** Separate processes, helper service, data folders and URI schemes, so it sits beside FlClashX.
 - Translated into Russian, English, Spanish, French, Japanese, Korean and Chinese.
 
-The newest version is on the [latest release](https://github.com/Nurullaev/nur-connect-windows/releases/latest) with an x64 installer, portable ZIP, source archive and checksums. From then on the app updates itself with Update / Later. See the [roadmap](docs/windows/roadmap.md). The installer is not code-signed yet, so Windows may show a SmartScreen warning.
+If you still use **Nur Connect Pre**, install the current Windows release separately and add your subscription again. You can remove the preview after testing the connection.
 
-Installed a 0.1.0-pre preview? It is a separate app, "Nur Connect Pre", on its own update channel and will not move to 1.0.0 by itself. Install 1.0.0, add your subscription again and remove Nur Connect Pre in Settings → Apps.
+## Build for Windows
 
 Build on Windows with Flutter, Go, Rust MSVC (`1.99.0` for the native API), Visual Studio C++ tools/CMake/Windows SDK/ATL and Inno Setup 6:
 
@@ -51,4 +69,4 @@ dart setup.dart windows --env stable --arch amd64
 
 Outputs go to `dist/`. Add `--targets zip` for a portable archive only. Provider-signed updates require our own signing keys; the upstream key is no longer trusted.
 
-[GPL v3](LICENSE). Original author credits and third-party licenses are retained; see [NOTICE](NOTICE.md). Source base: FlClashX `a9bbb66f6aec3e47359819c93976148a1d270e23`, Mihomo `v1.19.35`. This is a separate project from the similarly named mobile apps and is not an official upstream release.
+[GPL v3](LICENSE). Original author credits and third-party licenses are retained; see [NOTICE](NOTICE.md). Source base: FlClashX `a9bbb66f6aec3e47359819c93976148a1d270e23`, Mihomo `v1.19.35`. This is an independent project.

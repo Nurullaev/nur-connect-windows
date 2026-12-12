@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/assets/banner.svg" alt="Nur Connect for Windows" width="100%"></p>
+<p align="center"><img src="docs/assets/banner.svg" alt="Nur Connect · Windows · macOS · Android" width="100%"></p>
 
 <p align="center">
   <a href="https://nurconnect.app">Сайт</a> ·
@@ -8,11 +8,27 @@
   <a href="README_ZH.md">简体中文</a>
 </p>
 
-# Nur Connect для Windows
+# Nur Connect для Windows, macOS и Android
 
-Подписка, выбор сервера и подключение одной кнопкой — в чёрно-золотом стиле Nur Connect.
+Добавьте подписку, выберите сервер и подключитесь одной кнопкой. На Android приложение называется **Nur Connect M**.
 Самостоятельный проект на базе [FlClashX](https://github.com/pluralplay/FlClashX),
 [FlClash](https://github.com/chen08209/FlClash) и ядра [Mihomo](https://github.com/MetaCubeX/mihomo).
+
+## Скачать
+
+| Платформа | Требования | Файл |
+| --- | --- | --- |
+| Windows | 10 и 11 · x64 | [Установщик EXE](https://github.com/Nurullaev/nur-connect-windows/releases/latest/download/NurConnect-windows-amd64-setup.exe) · [Переносимая версия ZIP](https://github.com/Nurullaev/nur-connect-windows/releases/latest/download/NurConnect-windows-amd64.zip) |
+| macOS | 13 и новее · Intel и Apple Silicon | [Универсальный DMG](https://github.com/Nurullaev/nur-connect-windows/releases/latest/download/NurConnect-macos-universal.dmg) |
+| Android · Nur Connect M | 7 и новее · ARM64 | [APK](https://github.com/Nurullaev/nur-connect-windows/releases/latest/download/NurConnect-M-android-arm64-v8a.apk) |
+
+[Последний выпуск и SHA-256](https://github.com/Nurullaev/nur-connect-windows/releases/latest) · [Что нового в 1.0.12](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.12)
+
+- **Windows.** Установщик пока без цифровой подписи. Возможно предупреждение SmartScreen.
+- **macOS.** Версия 1.0.12 без подписи Developer ID и нотарификации Apple. См. [инструкцию для первого запуска](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.12).
+- **Android.** При установке APK система может запросить разрешение на установку из выбранного источника.
+
+Для подключения нужна ссылка на подписку с поддержкой Mihomo. В 1.0.12 статус «Работает только прокси» означает, что через локальный прокси идут только программы, настроенные на него. В Windows приложение учитывает масштаб экрана и возвращает прежние настройки системного прокси после отключения.
 
 <p align="center">
   <img src="docs/assets/screenshots/home-wide-ru.png" alt="Главный экран Nur Connect: подключено" width="100%">
@@ -25,7 +41,7 @@
 
 <sub>Скриншоты сделаны на демонстрационной подписке.</sub>
 
-## Возможности
+## Возможности Windows-версии
 
 - **Одна кнопка.** Большая кнопка питания: пунктирное кольцо — отключено, бегущая
   золотая дуга — подключение, светящееся кольцо с таймером и скоростью — подключено.
@@ -55,23 +71,9 @@
   ставится рядом с FlClashX и не мешает ему.
 - Переведено на русский, английский, испанский, французский, японский, корейский и китайский.
 
-Приложение для Windows развивается отдельно от одноимённых мобильных проектов.
+Если у вас осталась предварительная версия **Nur Connect Pre**, установите актуальную версию для Windows отдельно и добавьте подписку заново. После проверки подключения старую версию можно удалить.
 
-## Скачать
-
-Последняя версия — на странице
-[последнего выпуска](https://github.com/Nurullaev/nur-connect-windows/releases/latest):
-установщик x64, переносимый ZIP, исходники и контрольные суммы. Дальше приложение
-обновляется само: предлагает «Обновить» или «Позже». Установщик пока без цифровой
-подписи, поэтому Windows может показать предупреждение SmartScreen.
-
-Ставили предварительную 0.1.0-pre? Это отдельная программа «Nur Connect Pre» со своим
-каналом обновлений, на 1.0.0 она сама не перейдёт. Установите 1.0.0, добавьте подписку
-заново и удалите Nur Connect Pre в «Параметры → Приложения».
-
-Сайт: **[nurconnect.app](https://nurconnect.app)**.
-
-## Сборка из исходников
+## Сборка для Windows из исходников
 
 Нужна Windows с Flutter/Dart, Go, Rust MSVC, Visual Studio Build Tools (Desktop
 C++, CMake, Windows SDK и ATL), а для установщика — Inno Setup 6.
@@ -104,8 +106,7 @@ dart setup.dart windows --env stable --arch amd64
 | [NOTICE](NOTICE.md) | Происхождение и наши изменения |
 
 Внутреннее имя Dart-пакета `fl_clash` и совместимые заголовки подписки
-`flclashx-*` сохранены. Поддерживаемая платформа этого форка — Windows;
-каталоги остальных платформ унаследованы из базы.
+`flclashx-*` сохранены. Выпуски для Windows, macOS и Android (Nur Connect M) собираются из этого репозитория.
 
 ## Открытый код и авторы
 
