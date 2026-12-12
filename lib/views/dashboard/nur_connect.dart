@@ -378,8 +378,10 @@ class _PowerPanelState extends ConsumerState<_PowerPanel> {
     final tun = ref.watch(
       patchClashConfigProvider.select((state) => state.tun.enable),
     );
-    final routing =
-        tun || (systemProxy && ref.watch(systemProxyAllowedProvider));
+    // Android routes through its VpnService, whatever the desktop TUN says.
+    final routing = system.isAndroid
+        ? ref.watch(vpnSettingProvider.select((state) => state.enable))
+        : tun || (systemProxy && ref.watch(systemProxyAllowedProvider));
     final changing = _busy || core == CoreStatus.connecting;
     final ready = running && !suspended && core == CoreStatus.connected;
     final connected = ready && routing;
@@ -466,11 +468,14 @@ class _PowerPanelState extends ConsumerState<_PowerPanel> {
             child: Text(help.label),
           ),
         ],
-        const SizedBox(height: 20),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 340),
-          child: const _ConnectionModeSelector(),
-        ),
+        // A phone always captures through its VPN service: nothing to pick.
+        if (!system.isAndroid) ...[
+          const SizedBox(height: 20),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 340),
+            child: const _ConnectionModeSelector(),
+          ),
+        ],
       ],
     );
   }

@@ -9,7 +9,7 @@ void main() {
   test('Nur home is shared by Windows and macOS', () {
     expect(nurDesktopLayout(SupportPlatform.Windows), isTrue);
     expect(nurDesktopLayout(SupportPlatform.MacOS), isTrue);
-    expect(nurDesktopLayout(SupportPlatform.Android), isFalse);
+    expect(nurDesktopLayout(SupportPlatform.Android), isTrue);
     expect(nurDesktopLayout(SupportPlatform.Linux), isFalse);
   });
 

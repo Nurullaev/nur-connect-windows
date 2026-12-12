@@ -5,6 +5,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/about.dart';
+import 'package:fl_clash/views/access.dart';
 import 'package:fl_clash/views/backup_and_restore.dart';
 import 'package:fl_clash/views/config/advanced.dart';
 import 'package:fl_clash/views/config/general.dart';
@@ -19,6 +20,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// Desktop essentials, backed by the same persisted/managed settings as the
 /// engine, tray and startup manager. Advanced pages remain available separately.
+/// On Android (Nur Connect M) the desktop-only rows give way to the phone's:
+/// apps through the VPN instead of process names, no autostart, tray or hotkeys.
 class NurWindowsSettings extends ConsumerWidget {
   const NurWindowsSettings({super.key});
 
@@ -26,6 +29,7 @@ class NurWindowsSettings extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.appLocalizations;
     final simple = ref.watch(simpleModeProvider);
+    final android = system.isAndroid;
     final locale = ref.watch(
       appSettingProvider.select((state) => state.locale),
     );
@@ -43,31 +47,43 @@ class NurWindowsSettings extends ConsumerWidget {
           const ManagedSettingsHint(keys: generalPageKeys),
           generateSection(
             title: l10n.splitTunnel,
-            items: const [SplitTunnelItem()],
+            items: [
+              if (android)
+                ListItem.open(
+                  leading: const GlyphIcon(AppGlyphs.appsList),
+                  title: Text(l10n.accessControl),
+                  widget: const AccessView(),
+                )
+              else
+                const SplitTunnelItem(),
+            ],
+            footer: android ? l10n.accessControlDesc : null,
           ),
           generateSection(
             title: l10n.startupAndBackground,
             items: [
-              ConfigToggleItem(
-                title: (l) => l.autoLaunch,
-                managedKey: 'app.autoLaunch',
-                selector: appSettingProvider.select(
-                  (state) => state.autoLaunch,
+              if (!android)
+                ConfigToggleItem(
+                  title: (l) => l.autoLaunch,
+                  managedKey: 'app.autoLaunch',
+                  selector: appSettingProvider.select(
+                    (state) => state.autoLaunch,
+                  ),
+                  onChanged: (ref, value) => ref
+                      .read(appSettingProvider.notifier)
+                      .update((state) => state.copyWith(autoLaunch: value)),
                 ),
-                onChanged: (ref, value) => ref
-                    .read(appSettingProvider.notifier)
-                    .update((state) => state.copyWith(autoLaunch: value)),
-              ),
-              ConfigToggleItem(
-                title: (l) => l.silentLaunch,
-                managedKey: 'app.silentLaunch',
-                selector: appSettingProvider.select(
-                  (state) => state.silentLaunch,
+              if (!android)
+                ConfigToggleItem(
+                  title: (l) => l.silentLaunch,
+                  managedKey: 'app.silentLaunch',
+                  selector: appSettingProvider.select(
+                    (state) => state.silentLaunch,
+                  ),
+                  onChanged: (ref, value) => ref
+                      .read(appSettingProvider.notifier)
+                      .update((state) => state.copyWith(silentLaunch: value)),
                 ),
-                onChanged: (ref, value) => ref
-                    .read(appSettingProvider.notifier)
-                    .update((state) => state.copyWith(silentLaunch: value)),
-              ),
               ConfigToggleItem(
                 title: (l) => l.autoRun,
                 managedKey: 'app.autoRun',
@@ -76,18 +92,21 @@ class NurWindowsSettings extends ConsumerWidget {
                     .read(appSettingProvider.notifier)
                     .update((state) => state.copyWith(autoRun: value)),
               ),
-              ConfigToggleItem(
-                title: (l) => l.minimizeOnExit,
-                managedKey: 'app.minimizeOnExit',
-                selector: appSettingProvider.select(
-                  (state) => state.minimizeOnExit,
+              if (!android)
+                ConfigToggleItem(
+                  title: (l) => l.minimizeOnExit,
+                  managedKey: 'app.minimizeOnExit',
+                  selector: appSettingProvider.select(
+                    (state) => state.minimizeOnExit,
+                  ),
+                  onChanged: (ref, value) => ref
+                      .read(appSettingProvider.notifier)
+                      .update((state) => state.copyWith(minimizeOnExit: value)),
                 ),
-                onChanged: (ref, value) => ref
-                    .read(appSettingProvider.notifier)
-                    .update((state) => state.copyWith(minimizeOnExit: value)),
-              ),
             ],
-            footer: '${l10n.silentLaunchDesc}\n${l10n.autoRunDesc}',
+            footer: android
+                ? l10n.autoRunDesc
+                : '${l10n.silentLaunchDesc}\n${l10n.autoRunDesc}',
           ),
           generateSection(
             title: l10n.theme,
@@ -165,7 +184,7 @@ class NurWindowsSettings extends ConsumerWidget {
                     .read(appSettingProvider.notifier)
                     .update((state) => state.copyWith(openLogs: value)),
               ),
-              const OpenLogsFolderItem(),
+              if (!android) const OpenLogsFolderItem(),
               const ShareLogsItem(),
             ],
             footer: l10n.logsHowTo,
@@ -198,10 +217,11 @@ class NurWindowsSettings extends ConsumerWidget {
                   title: Text(l10n.advancedConfig),
                   widget: const AdvancedConfigView(),
                 ),
-                ListItem.open(
-                  title: Text(l10n.hotkeyManagement),
-                  widget: const HotKeyView(),
-                ),
+                if (!android)
+                  ListItem.open(
+                    title: Text(l10n.hotkeyManagement),
+                    widget: const HotKeyView(),
+                  ),
               ],
               ListItem.open(title: Text(l10n.about), widget: const AboutView()),
             ],
