@@ -9,6 +9,17 @@ import 'package:path/path.dart';
 import 'package:yaml/yaml.dart';
 
 void main() {
+  test('only Android keeps the local inbound on loopback', () {
+    expect(localInboundOnly(SupportPlatform.Android), isTrue);
+    for (final platform in [
+      SupportPlatform.Windows,
+      SupportPlatform.MacOS,
+      SupportPlatform.Linux,
+    ]) {
+      expect(localInboundOnly(platform), isFalse, reason: platform.name);
+    }
+  });
+
   test('encoding helpers round-trip structured data', () async {
     final encoded = jsonEncode({
       'name': 'FlClash',

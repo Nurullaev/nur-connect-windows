@@ -130,6 +130,10 @@ String _localPath(Object? value) {
   return value;
 }
 
+/// Whether the core's local inbound must stay on loopback, as on Android.
+bool localInboundOnly([SupportPlatform? platform]) =>
+    (platform ?? SupportPlatform.currentPlatform) == SupportPlatform.Android;
+
 Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
   final rawConfig = Map.from(data.rawConfig);
   final realPatchConfig = data.realPatchConfig;
@@ -225,6 +229,9 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
   rawConfig['tproxy-port'] = realPatchConfig.tproxyPort;
   rawConfig['find-process-mode'] = realPatchConfig.findProcessMode.name;
   rawConfig['allow-lan'] = realPatchConfig.allowLan;
+  // Nur Connect M: on a phone the local inbound stays on loopback whatever
+  // the profile or the settings say; on shared Wi-Fi it would be an open proxy.
+  if (localInboundOnly()) rawConfig['allow-lan'] = false;
   // The app owns local inbound authentication; a profile-provided
   // skip-auth-prefixes could silently exempt loopback and defeat it.
   rawConfig['authentication'] = data.authentication;
