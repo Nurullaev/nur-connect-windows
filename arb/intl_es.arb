@@ -50,6 +50,8 @@
   "extend": "Extensión",
   "runtimeConfig": "Configuración de ejecución",
   "allowLan": "Permitir LAN",
+  "allowLanWarning": "Otros dispositivos de esta red, incluidos desconocidos en una Wi‑Fi pública, podrán usar tu VPN. Actívalo solo en una red de confianza y, mejor, define usuario y contraseña en Autenticación.",
+  "allowLanEnable": "Permitir",
   "tun": "TUN",
   "tunDesc": "TUN solo funciona en modo administrador.",
   "minimizeOnExit": "Minimizar al salir",

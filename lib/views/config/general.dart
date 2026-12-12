@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:fl_clash/common/common.dart';
@@ -469,11 +470,12 @@ class GeneralView extends ConsumerWidget {
       if (!androidSecure) const PortItem(),
       // Android keeps the inbound on loopback, so there is nothing to allow.
       if (!localInboundOnly())
-        _clashToggle(
+        ConfigToggleItem(
           title: (l) => l.allowLan,
-          managedKey: 'clash.allow-lan',
-          select: (state) => state.allowLan,
-          update: (state, value) => state.copyWith(allowLan: value),
+          selector: patchClashConfigProvider.select((state) => state.allowLan),
+          onChanged: (ref, value) => unawaited(
+            ref.read(managedSettingsActionProvider.notifier).setAllowLan(value),
+          ),
         ),
       _clashToggle(
         title: (l) => l.externalController,

@@ -50,6 +50,8 @@
   "extend": "Extension",
   "runtimeConfig": "Configuration d’exécution",
   "allowLan": "Autoriser le LAN",
+  "allowLanWarning": "Les autres appareils de ce réseau, y compris des inconnus sur un Wi‑Fi public, pourront utiliser votre VPN. Activez-le uniquement sur un réseau de confiance et définissez de préférence un identifiant et un mot de passe dans Authentification.",
+  "allowLanEnable": "Autoriser",
   "tun": "TUN",
   "tunDesc": "TUN ne fonctionne qu’en mode administrateur.",
   "minimizeOnExit": "Réduire à la fermeture",

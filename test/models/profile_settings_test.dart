@@ -41,7 +41,12 @@ void main() {
       expect(synced.tun.enable, isTrue);
       expect(synced.secret, isEmpty);
       expect(synced.externalController, isEmpty);
-      expect(synced.copyWith(mode: Mode.rule), const PatchClashConfig());
+      // LAN is the user's own setting, so a profile never resets it.
+      expect(
+        synced.copyWith(mode: Mode.rule, allowLan: false),
+        const PatchClashConfig(),
+      );
+      expect(synced.allowLan, _tuned.allowLan);
     },
   );
 
@@ -119,7 +124,7 @@ void main() {
 
     expect(synced.mixedPort, 7000);
     expect(synced.socksPort, 7001);
-    expect(synced.allowLan, isTrue);
+    expect(synced.allowLan, isFalse, reason: 'allow-lan is never taken');
     expect(synced.ipv6, isTrue);
     expect(synced.mode, Mode.direct);
     expect(synced.logLevel, LogLevel.warning);
@@ -170,7 +175,7 @@ void main() {
     expect(synced.mode, Mode.global);
     expect(synced.tun.stack, TunStack.mips);
     expect(synced.tun.enable, isTrue);
-    expect(synced.allowLan, isFalse);
+    expect(synced.allowLan, _tuned.allowLan);
   });
 
   test('an empty interface name or controller means off', () {

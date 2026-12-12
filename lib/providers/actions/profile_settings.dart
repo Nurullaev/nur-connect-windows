@@ -93,15 +93,17 @@ class ProfileSettingsAction extends _$ProfileSettingsAction {
         .read(managedClashKeysProvider.notifier)
         .set(managedClashKeysOf(base.present));
     ref.read(globalOverrideProvider.notifier).value = base.globalOverride;
-    ref
-        .read(patchClashConfigProvider.notifier)
-        .update(
-          (state) => keepOwnedSettings(
-            state,
-            syncProfileSettings(state, base.config, base.present, modes: modes),
-            kept,
-          ),
-        );
+    // Settings that once followed a subscription's allow-lan are put back
+    // to a local-only proxy unless the user switched LAN on themselves.
+    final lanChosen = kept.contains(allowLanSetting);
+    ref.read(patchClashConfigProvider.notifier).update((state) {
+      final next = keepOwnedSettings(
+        state,
+        syncProfileSettings(state, base.config, base.present, modes: modes),
+        kept,
+      );
+      return lanChosen ? next : next.copyWith(allowLan: false);
+    });
     if (!kept.contains(clashSettingKey('authentication'))) {
       ref
           .read(networkSettingProvider.notifier)

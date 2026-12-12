@@ -50,6 +50,8 @@
   "extend": "Extend",
   "runtimeConfig": "Runtime config",
   "allowLan": "Allow LAN",
+  "allowLanWarning": "Other devices on this network — including strangers on public Wi‑Fi — will be able to use your VPN. Turn this on only on a network you trust, and preferably set a login and password under Authentication.",
+  "allowLanEnable": "Allow",
   "tun": "TUN",
   "tunDesc": "TUN works only in administrator mode.",
   "minimizeOnExit": "Minimize on exit",

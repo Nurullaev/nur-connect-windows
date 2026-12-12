@@ -304,6 +304,10 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "allowBypass": MessageLookupByLibrary.simpleMessage("앱의 VPN 우회 허용"),
     "allowLan": MessageLookupByLibrary.simpleMessage("LAN 허용"),
+    "allowLanEnable": MessageLookupByLibrary.simpleMessage("허용"),
+    "allowLanWarning": MessageLookupByLibrary.simpleMessage(
+      "이 네트워크의 다른 기기(공용 Wi‑Fi의 낯선 사람 포함)가 VPN을 사용할 수 있게 됩니다. 신뢰할 수 있는 네트워크에서만 켜고, 가능하면 \'인증\'에서 사용자 이름과 비밀번호를 설정하세요.",
+    ),
     "allowedIps": MessageLookupByLibrary.simpleMessage("허용 IP"),
     "alreadyInLocalProxies": m2,
     "announcement": MessageLookupByLibrary.simpleMessage("공지"),

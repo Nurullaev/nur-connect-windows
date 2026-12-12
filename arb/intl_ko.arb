@@ -50,6 +50,8 @@
   "extend": "확장",
   "runtimeConfig": "런타임 구성",
   "allowLan": "LAN 허용",
+  "allowLanWarning": "이 네트워크의 다른 기기(공용 Wi‑Fi의 낯선 사람 포함)가 VPN을 사용할 수 있게 됩니다. 신뢰할 수 있는 네트워크에서만 켜고, 가능하면 '인증'에서 사용자 이름과 비밀번호를 설정하세요.",
+  "allowLanEnable": "허용",
   "tun": "TUN",
   "tunDesc": "TUN은 관리자 모드에서만 작동합니다.",
   "minimizeOnExit": "종료 시 최소화",

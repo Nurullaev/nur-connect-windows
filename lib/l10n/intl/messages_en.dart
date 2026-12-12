@@ -360,6 +360,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Allow apps to bypass VPN",
     ),
     "allowLan": MessageLookupByLibrary.simpleMessage("Allow LAN"),
+    "allowLanEnable": MessageLookupByLibrary.simpleMessage("Allow"),
+    "allowLanWarning": MessageLookupByLibrary.simpleMessage(
+      "Other devices on this network — including strangers on public Wi‑Fi — will be able to use your VPN. Turn this on only on a network you trust, and preferably set a login and password under Authentication.",
+    ),
     "allowedIps": MessageLookupByLibrary.simpleMessage("Allowed IPs"),
     "alreadyInLocalProxies": m2,
     "announcement": MessageLookupByLibrary.simpleMessage("Announcement"),

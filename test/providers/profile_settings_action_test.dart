@@ -86,9 +86,36 @@ void main() {
       await select(_profile(1));
 
       expect(settings().mixedPort, 7000);
-      expect(settings().allowLan, isTrue);
+      // A subscription never opens the local proxy to the network.
+      expect(settings().allowLan, isFalse);
     },
   );
+
+  test('LAN a subscription switched on before is put back off', () async {
+    container
+        .read(patchClashConfigProvider.notifier)
+        .update((state) => state.copyWith(allowLan: true));
+    answer({'mixed-port': 7000}, ['mixed-port']);
+
+    await select(_profile(1));
+
+    expect(settings().allowLan, isFalse);
+  });
+
+  test('LAN the user switched on stays on through every update', () async {
+    container.listen(appSettingProvider, (_, _) {});
+    container
+        .read(patchClashConfigProvider.notifier)
+        .update((state) => state.copyWith(allowLan: true));
+    container
+        .read(appSettingProvider.notifier)
+        .update((state) => state.copyWith(ownedSettings: {allowLanSetting}));
+    answer({'allow-lan': false}, ['allow-lan']);
+
+    await select(_profile(1));
+
+    expect(settings().allowLan, isTrue);
+  });
 
   test('a key no file names keeps what the user set', () async {
     container
@@ -197,11 +224,8 @@ void main() {
       await select(_profile(1));
 
       expect(settings().mixedPort, 1080);
-      expect(settings().allowLan, isTrue);
-      expect(container.read(managedClashKeysProvider), {
-        'clash.mixed-port',
-        'clash.allow-lan',
-      });
+      expect(settings().allowLan, isFalse);
+      expect(container.read(managedClashKeysProvider), {'clash.mixed-port'});
     },
   );
 

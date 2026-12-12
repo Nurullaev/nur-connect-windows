@@ -208,8 +208,9 @@ List<DashboardWidget> dashboardWidgetsNamed(Iterable<String> names) {
     for (final widget in DashboardWidget.values)
       widget.name.toLowerCase(): widget,
   };
-  return {for (final name in names) ?byName[name.trim().toLowerCase()]}
-      .toList();
+  return {
+    for (final name in names) ?byName[name.trim().toLowerCase()],
+  }.toList();
 }
 
 /// Saved by 0.5.1 on, where providermode may leave the status card out.

@@ -34,6 +34,25 @@ class ManagedSettingsAction extends _$ManagedSettingsAction {
     return true;
   }
 
+  /// LAN access is the user's own decision, so switching it on warns first:
+  /// anyone on the same network could then use this VPN.
+  Future<void> setAllowLan(bool value) async {
+    if (value) {
+      final agreed = await dialogs.showMessage(
+        title: currentAppLocalizations.allowLan,
+        message: TextSpan(text: currentAppLocalizations.allowLanWarning),
+        confirmText: currentAppLocalizations.allowLanEnable,
+      );
+      if (agreed != true || !ref.mounted) {
+        return;
+      }
+    }
+    takeOver(allowLanSetting);
+    ref
+        .read(patchClashConfigProvider.notifier)
+        .update((state) => state.copyWith(allowLan: value));
+  }
+
   /// For a change from the tray or a hotkey, which has nowhere to ask.
   void takeOverIfLocked(String key) {
     if (ref.read(settingLockedProvider(key))) {

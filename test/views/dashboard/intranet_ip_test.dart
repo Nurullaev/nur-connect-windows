@@ -1,3 +1,4 @@
+import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
@@ -55,15 +56,24 @@ void main() {
   testWidgets('the switch lets the network proxy through this device', (
     tester,
   ) async {
+    container.listen(appSettingProvider, (_, _) {});
     await pumpCard(tester);
 
     expect(find.text('192.168.1.23'), findsOneWidget);
     expect(find.text('Disabled'), findsOneWidget);
 
     await tester.tap(find.byType(DashboardSwitch));
-    await tester.pump();
+    await tester.pumpAndSettle();
+    // Opening the proxy to the network warns first.
+    expect(container.read(patchClashConfigProvider).allowLan, isFalse);
+    await tester.tap(find.text('Allow'));
+    await tester.pumpAndSettle();
 
     expect(container.read(patchClashConfigProvider).allowLan, isTrue);
+    expect(
+      container.read(appSettingProvider).ownedSettings,
+      contains(allowLanSetting),
+    );
     expect(find.text('Port 7890'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

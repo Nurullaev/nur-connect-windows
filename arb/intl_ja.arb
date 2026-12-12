@@ -50,6 +50,8 @@
   "extend": "拡張",
   "runtimeConfig": "ランタイム設定",
   "allowLan": "LANプロキシ",
+  "allowLanWarning": "このネットワーク上の他のデバイス（公共 Wi‑Fi の見知らぬ人を含む）があなたの VPN を使えるようになります。信頼できるネットワークでのみ有効にし、「認証」でユーザー名とパスワードを設定することをおすすめします。",
+  "allowLanEnable": "許可",
   "tun": "TUN",
   "tunDesc": "TUN は管理者モードでのみ有効です。",
   "minimizeOnExit": "終了時に最小化",

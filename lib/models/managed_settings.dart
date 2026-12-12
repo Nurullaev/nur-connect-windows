@@ -30,7 +30,6 @@ const managedClashKeys = {
   'socks-port',
   'redir-port',
   'tproxy-port',
-  'allow-lan',
   'authentication',
   'ipv6',
   'log-level',
@@ -60,6 +59,11 @@ const managedClashKeys = {
 
 String clashSettingKey(String yamlKey) => 'clash.$yamlKey';
 
+/// LAN access to the local proxy is only ever the user's choice: a
+/// subscription can neither turn it on nor lock it. Owning this key records
+/// that the user set it; without it the app keeps the proxy local.
+const allowLanSetting = 'clash.allow-lan';
+
 /// The lockable keys of each settings page, for its hint.
 const generalPageKeys = {
   'app.minimizeOnExit',
@@ -69,7 +73,6 @@ const generalPageKeys = {
   'app.autoCheckUpdate',
   'app.openLogs',
   'app.closeConnections',
-  'clash.allow-lan',
   'clash.authentication',
   'clash.ipv6',
   'clash.find-process-mode',

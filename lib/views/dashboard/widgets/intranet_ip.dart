@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
@@ -72,9 +74,9 @@ class IntranetIpCard extends ConsumerWidget {
         : allowLan
         ? '$localIp:$port'
         : localIp;
-    void change(bool value) => ref
-        .read(patchClashConfigProvider.notifier)
-        .update((state) => state.copyWith(allowLan: value));
+    void change(bool value) => unawaited(
+      ref.read(managedSettingsActionProvider.notifier).setAllowLan(value),
+    );
     return DashboardCard(
       semanticLabel: appLocalizations.intranetIP,
       child: Column(

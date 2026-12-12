@@ -378,6 +378,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Autoriser les apps à contourner le VPN",
     ),
     "allowLan": MessageLookupByLibrary.simpleMessage("Autoriser le LAN"),
+    "allowLanEnable": MessageLookupByLibrary.simpleMessage("Autoriser"),
+    "allowLanWarning": MessageLookupByLibrary.simpleMessage(
+      "Les autres appareils de ce réseau, y compris des inconnus sur un Wi‑Fi public, pourront utiliser votre VPN. Activez-le uniquement sur un réseau de confiance et définissez de préférence un identifiant et un mot de passe dans Authentification.",
+    ),
     "allowedIps": MessageLookupByLibrary.simpleMessage("IP autorisées"),
     "alreadyInLocalProxies": m2,
     "announcement": MessageLookupByLibrary.simpleMessage("Annonce"),

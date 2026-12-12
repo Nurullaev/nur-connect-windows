@@ -298,6 +298,10 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "allowBypass": MessageLookupByLibrary.simpleMessage("允许应用绕过VPN"),
     "allowLan": MessageLookupByLibrary.simpleMessage("局域网代理"),
+    "allowLanEnable": MessageLookupByLibrary.simpleMessage("允许"),
+    "allowLanWarning": MessageLookupByLibrary.simpleMessage(
+      "此网络中的其他设备（包括公共 Wi‑Fi 中的陌生人）将可以使用你的 VPN。请仅在可信网络中开启，并最好在“认证”中设置用户名和密码。",
+    ),
     "allowedIps": MessageLookupByLibrary.simpleMessage("允许的 IP"),
     "alreadyInLocalProxies": m2,
     "announcement": MessageLookupByLibrary.simpleMessage("公告"),

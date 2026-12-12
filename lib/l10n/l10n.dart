@@ -415,6 +415,21 @@ class AppLocalizations {
     return Intl.message('Allow LAN', name: 'allowLan', desc: '', args: []);
   }
 
+  /// `Other devices on this network — including strangers on public Wi‑Fi — will be able to use your VPN. Turn this on only on a network you trust, and preferably set a login and password under Authentication.`
+  String get allowLanWarning {
+    return Intl.message(
+      'Other devices on this network — including strangers on public Wi‑Fi — will be able to use your VPN. Turn this on only on a network you trust, and preferably set a login and password under Authentication.',
+      name: 'allowLanWarning',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Allow`
+  String get allowLanEnable {
+    return Intl.message('Allow', name: 'allowLanEnable', desc: '', args: []);
+  }
+
   /// `TUN`
   String get tun {
     return Intl.message('TUN', name: 'tun', desc: '', args: []);

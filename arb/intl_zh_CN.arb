@@ -50,6 +50,8 @@
   "extend": "扩展",
   "runtimeConfig": "运行时配置",
   "allowLan": "局域网代理",
+  "allowLanWarning": "此网络中的其他设备（包括公共 Wi‑Fi 中的陌生人）将可以使用你的 VPN。请仅在可信网络中开启，并最好在“认证”中设置用户名和密码。",
+  "allowLanEnable": "允许",
   "tun": "虚拟网卡",
   "tunDesc": "虚拟网卡仅在管理员模式生效。",
   "minimizeOnExit": "退出时最小化",

@@ -305,6 +305,10 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "allowBypass": MessageLookupByLibrary.simpleMessage("アプリによるVPNバイパスを許可"),
     "allowLan": MessageLookupByLibrary.simpleMessage("LANプロキシ"),
+    "allowLanEnable": MessageLookupByLibrary.simpleMessage("許可"),
+    "allowLanWarning": MessageLookupByLibrary.simpleMessage(
+      "このネットワーク上の他のデバイス（公共 Wi‑Fi の見知らぬ人を含む）があなたの VPN を使えるようになります。信頼できるネットワークでのみ有効にし、「認証」でユーザー名とパスワードを設定することをおすすめします。",
+    ),
     "allowedIps": MessageLookupByLibrary.simpleMessage("許可する IP"),
     "alreadyInLocalProxies": m2,
     "announcement": MessageLookupByLibrary.simpleMessage("お知らせ"),
