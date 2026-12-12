@@ -104,6 +104,21 @@ begin
   ExecAsOriginalUser('powershell.exe', '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' + ExpandConstant('{tmp}\clear_stale_proxy.ps1') + '"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
 
+// The app registers its link handler for the current user at run time, so
+// the uninstaller removes it, but only while it still opens this install:
+// a portable copy elsewhere may have registered the scheme for itself.
+procedure RemoveOwnProtocol(const Scheme: String);
+var
+  Key, Command: String;
+begin
+  Key := 'Software\Classes\' + Scheme;
+  if not RegQueryStringValue(HKEY_CURRENT_USER, Key + '\shell\open\command', '', Command) then
+    Exit;
+  if Pos(Lowercase(ExpandConstant('{app}\{{EXECUTABLE_NAME}}')), Lowercase(Command)) = 0 then
+    Exit;
+  RegDeleteKeyIncludingSubkeys(HKEY_CURRENT_USER, Key);
+end;
+
 procedure ReleaseHelper;
 begin
   if not HelperHeld then
@@ -220,6 +235,8 @@ begin
     begin
       ShutDownApp;
       ClearStaleProxy;
+      RemoveOwnProtocol('nurconnect-win');
+      RemoveOwnProtocol('nurconnect-win-pre');
       RunHidden('sc.exe', 'delete "' + HelperService + '"');
     end;
     usPostUninstall:

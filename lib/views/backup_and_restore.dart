@@ -151,9 +151,8 @@ class _BackupAndRestoreState extends ConsumerState<BackupAndRestore>
     final isLoading = ref.watch(loadingProvider(LoadingTag.backup_restore));
     return CommonScaffold(
       isLoading: isLoading,
-      title: system.isAndroid
-          ? appLocalizations.backup
-          : appLocalizations.backupAndRestore,
+      // The full name does not fit the 450-pixel window either.
+      title: appLocalizations.backup,
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 16).copyWith(
           top: context.sectionsTopPadding,

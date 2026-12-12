@@ -409,7 +409,9 @@ class _PowerPanelState extends ConsumerState<_PowerPanel> {
     final waitingForVpn =
         active && androidVpn != null && routing && startedAt == null;
     final changing = _busy || core == CoreStatus.connecting || waitingForVpn;
-    final ready = active && (androidVpn == null || startedAt != null);
+    // A proxy-only run on Android has no tunnel to wait for.
+    final ready =
+        active && (androidVpn == null || !routing || startedAt != null);
     final connected = ready && routing;
     final time = startedAt == null
         ? runTime

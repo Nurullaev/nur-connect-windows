@@ -224,6 +224,23 @@ void main() {
     expect(button().onPressed, isNotNull);
   });
 
+  testWidgets('an Android proxy-only run shows its time without a tunnel', (
+    tester,
+  ) async {
+    final container = await pump(tester, androidStart: () => null);
+    container
+        .read(vpnSettingProvider.notifier)
+        .update((state) => state.copyWith(enable: false));
+    container.read(runTimeProvider.notifier).value = 5000;
+    await tester.pump();
+    final button = tester.widget<NurPowerButton>(
+      find.byKey(const ValueKey('nur-connect-toggle')),
+    );
+    expect(button.state, isNot(NurPowerState.changing));
+    expect(button.caption, '00:00:05');
+    expect(button.onPressed, isNotNull);
+  });
+
   testWidgets('a connected VPN lights the ring and shows time and speed', (
     tester,
   ) async {
