@@ -292,6 +292,145 @@ void main() {
     });
   });
 
+  group('Windows adaptive size', () {
+    const normal = Display(
+      id: 'main',
+      size: Size(1920, 1080),
+      visiblePosition: Offset.zero,
+      visibleSize: Size(1920, 1032),
+      scaleFactor: 1,
+    );
+    const large = Display(
+      id: 'main',
+      size: Size(1280, 720),
+      visiblePosition: Offset.zero,
+      visibleSize: Size(1280, 672),
+      scaleFactor: 1.5,
+    );
+    const small = Display(
+      id: 'left',
+      size: Size(1097, 617),
+      visiblePosition: Offset(-1097, 0),
+      visibleSize: Size(1097, 569),
+      scaleFactor: 1.75,
+    );
+
+    test('Beelink: expanding from 150% to 100% restores the full height', () {
+      final first = WindowsWindowFit.restore(const WindowProps(), large);
+      expect(first.size.height, closeTo(604.8, 0.01));
+      final changed = first.update(normal, const Size(450, 605));
+      expect(changed.size, const Size(450, 900));
+      expect(changed.bounds(null), const Rect.fromLTWH(735, 66, 450, 900));
+      expect(changed.update(large, changed.size).size, first.size);
+    });
+    test('restores a legacy auto-fit after a restart on a different scale', () {
+      final old = WindowsWindowFit.restore(
+        const WindowProps(width: 450, height: 605, scale: 1),
+        normal,
+      );
+      expect(old.size, defaultWindowSize);
+      expect(old.bounds(const Offset(1200, 330)).bottom, 1032);
+    });
+    test('first launch on 1080p always fits, even above 150%', () {
+      for (final scale in [1.0, 1.25, 1.5, 1.75, 2.0]) {
+        final screen = Display(
+          id: 'main',
+          size: Size(1920 / scale, 1080 / scale),
+          visiblePosition: Offset.zero,
+          visibleSize: Size(1920 / scale, 1080 / scale - 48),
+          scaleFactor: scale,
+        );
+        final fit = WindowsWindowFit.restore(const WindowProps(), screen);
+        expect(fit.size.width, 450);
+        expect(fit.size.height, lessThanOrEqualTo(900));
+        expect(
+          fit.size.height,
+          lessThanOrEqualTo(screen.visibleSize!.height * .9),
+        );
+        expect(fit.bounds(null).top, greaterThanOrEqualTo(0));
+      }
+    });
+    test('rounding pixels and moving a window do not mark it as custom', () {
+      final first = WindowsWindowFit.restore(const WindowProps(), large);
+      expect(first.update(large, const Size(450, 604.6667)).preferred, isNull);
+      expect(first.update(large, const Size(450, 605)).preferred, isNull);
+    });
+    test('preserves a manual size on return from a smaller monitor', () {
+      final first = WindowsWindowFit.restore(const WindowProps(), normal);
+      const manual = Size(714, 810);
+      final user = first.update(normal, manual);
+      final moved = user.update(small, manual);
+      expect(moved.size, const Size(714, 569));
+      expect(
+        moved.bounds(const Offset(-210, 255)),
+        const Rect.fromLTWH(-714, 0, 714, 569),
+      );
+      expect(
+        moved.update(small, moved.size).update(normal, moved.size).size,
+        manual,
+      );
+      expect(
+        WindowsWindowFit.restore(
+          const WindowProps(width: 714, height: 810),
+          normal,
+        ).size,
+        manual,
+      );
+    });
+    test('a user changing only height keeps it', () {
+      final first = WindowsWindowFit.restore(const WindowProps(), normal);
+      final user = first.update(normal, const Size(450, 770));
+      expect(user.preferred, const Size(450, 770));
+      expect(
+        user.update(large, user.size).update(normal, const Size(450, 672)).size,
+        user.size,
+      );
+      expect(
+        WindowsWindowFit.restore(
+          const WindowProps(width: 450, height: 770),
+          normal,
+        ).size,
+        user.size,
+      );
+    });
+    test('rounding right after the app sized the window is not a choice', () {
+      final auto = WindowsWindowFit.restore(const WindowProps(), small);
+      // Windows answers the fitted size a few pixels off at a fractional scale.
+      final rounded = Size(auto.size.width - 3, auto.size.height + 4);
+      final settled = auto.update(small, rounded, settling: true);
+      expect(settled.preferred, isNull);
+      expect(settled.update(normal, settled.size).size, defaultWindowSize);
+      // The same change once the window has settled is the user's.
+      expect(auto.update(small, rounded).preferred, rounded);
+    });
+    test('negative origin and taskbar insets stay reachable', () {
+      final auto = WindowsWindowFit.restore(const WindowProps(), normal);
+      final moved = auto.update(small, auto.size);
+      final rect = moved.bounds(const Offset(-200, 200));
+      expect(rect.right, 0);
+      expect(rect.bottom, closeTo(569, 0.001));
+      expect(rect.top, greaterThanOrEqualTo(0));
+      expect(moved.update(normal, moved.size).size, defaultWindowSize);
+    });
+    test(
+      'keeps auto layout when taskbar or resolution changes without DPI change',
+      () {
+        const reduced = Display(
+          id: 'main',
+          size: Size(1366, 768),
+          visiblePosition: Offset(0, 40),
+          visibleSize: Size(1366, 728),
+          scaleFactor: 1,
+        );
+        final first = WindowsWindowFit.restore(const WindowProps(), normal);
+        final next = first.update(reduced, first.size);
+        expect(next.bounds(const Offset(999, 0)).top, 40);
+        expect(next.size.height, closeTo(655.2, 0.01));
+        expect(next.update(normal, next.size).size, defaultWindowSize);
+      },
+    );
+  });
+
   group('fittedWindowSize', () {
     test('keeps the default window size on a large screen', () {
       expect(fittedWindowSize(const Size(1920, 1040)), defaultWindowSize);

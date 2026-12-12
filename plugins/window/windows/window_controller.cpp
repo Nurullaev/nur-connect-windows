@@ -332,6 +332,10 @@ std::optional<LRESULT> WindowController::HandleWindowMessage(
     if (style_ != nullptr && style_->title_bar_style == TitleBarStyle::kHidden) {
       return TRUE;
     }
+  } else if (message == WM_DISPLAYCHANGE || message == WM_DPICHANGED ||
+             (message == WM_SETTINGCHANGE && wparam == SPI_SETWORKAREA)) {
+    // A work area can change without Windows moving or resizing the window.
+    ::SetTimer(hwnd, kGeometryTimerId, kGeometrySettleMilliseconds, nullptr);
   } else if (message == WM_WINDOWPOSCHANGED) {
     const auto* pos = reinterpret_cast<const WINDOWPOS*>(lparam);
     if ((pos->flags & SWP_FRAMECHANGED) != 0) {

@@ -15,6 +15,12 @@ class Window implements WindowPort {
   bool _supportsPosition = false;
   bool _canPosition = false;
   bool _menuBarMode = false;
+  WindowsWindowFit? _windowsFit;
+
+  /// When the app itself last sized the window to fit. Windows may round
+  /// that size at fractional scales; until it settles, a measured size that
+  /// differs is the system's rounding, not the user dragging the frame.
+  DateTime? _fittedAt;
   late final WindowVisibilityController _visibility =
       WindowVisibilityController(
         showWindow: _showWindow,
@@ -90,6 +96,39 @@ class Window implements WindowPort {
       await _resize(props.savedSize ?? defaultWindowSize);
       return;
     }
+    if (system.isWindows && displays.isNotEmpty) {
+      final display =
+          _displayAtTitleBar(props, displays, _windowScale) ??
+          displays.firstWhere(
+            (d) => workAreaOf(d) == workArea,
+            orElse: () => displays.first,
+          );
+      final fit = WindowsWindowFit.restore(props, display);
+      _windowsFit = fit;
+      _fittedAt = DateTime.now();
+      final saved = restoredWindowPosition(
+        props,
+        displays: displays,
+        currentScale: display.scaleFactor?.toDouble() ?? 1,
+      );
+      if (saved == null) {
+        // The runner starts on the primary display. Keep the title bar at
+        // the top when the available height already limits this window.
+        await _resize(fit.size);
+        final origin = fit.size.height < defaultWindowSize.height
+            ? topOfWorkArea(fit.size, workArea)
+            : fit.bounds(null).topLeft;
+        await desktopWindow.setPosition(origin);
+        return;
+      }
+      final target = fit.bounds(saved);
+      // The window plug-in takes coordinates in the *current* monitor's
+      // units. Move first, then size at the DPI of the destination.
+      final scale = display.scaleFactor?.toDouble() ?? 1;
+      await desktopWindow.setPosition(target.topLeft * scale / _windowScale);
+      await _resize(target.size);
+      return;
+    }
     final restored =
         _supportsPosition && props.left != null && props.top != null
         ? restoredWindowPosition(
@@ -139,18 +178,59 @@ class Window implements WindowPort {
       return null;
     }
 
-    final bounds = await desktopWindow.getBounds();
+    var bounds = await desktopWindow.getBounds();
     if (!bounds.width.isFinite ||
         !bounds.height.isFinite ||
         bounds.width <= 0 ||
         bounds.height <= 0) {
       return null;
     }
+    var preferred = bounds.size;
+    final fit = _windowsFit;
+    if (system.isWindows && fit != null) {
+      final scale = _windowScale;
+      final displays = await screenRetriever.getAllDisplays();
+      final display = _displayAtTitleBar(
+        WindowProps(
+          width: bounds.width,
+          height: bounds.height,
+          left: bounds.left,
+          top: bounds.top,
+          scale: scale,
+        ),
+        displays,
+        scale,
+      );
+      if (display != null) {
+        final fittedAt = _fittedAt;
+        final settling =
+            fittedAt != null &&
+            DateTime.now().difference(fittedAt) < windowsFitSettleTime;
+        final next = fit.update(display, bounds.size, settling: settling);
+        if (next.environmentChanged(fit)) {
+          final target = next.bounds(bounds.topLeft);
+          // A delayed display query must not override a newer user resize.
+          if (!identical(_windowsFit, fit) ||
+              await desktopWindow.getBounds() != bounds ||
+              await desktopWindow.isMaximized() ||
+              await desktopWindow.isMinimized() ||
+              await desktopWindow.isFullScreen()) {
+            return null;
+          }
+          _fittedAt = DateTime.now();
+          await _resize(target.size);
+          await desktopWindow.setPosition(target.topLeft);
+          bounds = target;
+        }
+        _windowsFit = next;
+        preferred = next.preferred ?? defaultWindowSize;
+      }
+    }
     final hasValidPosition =
         bounds.left.isFinite && bounds.top.isFinite && _supportsPosition;
     return current.copyWith(
-      width: bounds.width,
-      height: bounds.height,
+      width: preferred.width,
+      height: preferred.height,
       left: hasValidPosition ? bounds.left : current.left,
       top: hasValidPosition ? bounds.top : current.top,
       scale: hasValidPosition && system.isWindows
@@ -258,15 +338,26 @@ Offset? restoredWindowPosition(
   required List<Display> displays,
   double? currentScale,
 }) {
+  if (_displayAtTitleBar(props, displays, currentScale) == null) return null;
+  final scale = currentScale == null ? 1.0 : props.scale ?? currentScale;
+  return Offset(props.left!, props.top!) * scale / (currentScale ?? 1.0);
+}
+
+Display? _displayAtTitleBar(
+  WindowProps props,
+  List<Display> displays,
+  double? currentScale,
+) {
+  if (props.left == null || props.top == null) return null;
   final savedScale = currentScale == null ? 1.0 : props.scale ?? currentScale;
   final topLeft = Offset(props.left!, props.top!) * savedScale;
   final titleBar =
       topLeft +
       Offset(props.size.width / 2, math.min(props.size.height, 32) / 2) *
           savedScale;
-  final isVisible = displays.any((display) {
+  for (final display in displays) {
     if (display.visiblePosition == null) {
-      return false;
+      continue;
     }
     final scale = currentScale == null
         ? 1.0
@@ -278,9 +369,95 @@ Offset? restoredWindowPosition(
       bounds.right * scale,
       bounds.bottom * scale,
     );
-    return physical.contains(titleBar);
-  });
-  return isVisible ? topLeft / (currentScale ?? 1.0) : null;
+    if (physical.contains(titleBar)) return display;
+  }
+  return null;
+}
+
+/// How long after the app sizes the window a differing size is still taken
+/// as the system settling it.
+const windowsFitSettleTime = Duration(milliseconds: 1500);
+
+/// Keep the user's requested size separate from the temporary screen limit.
+/// A null preference follows the automatic 450 x 900 layout.
+class WindowsWindowFit {
+  final Display display;
+  final Size? preferred;
+
+  const WindowsWindowFit(this.display, this.preferred);
+
+  factory WindowsWindowFit.restore(WindowProps props, Display display) {
+    final saved = props.savedSize;
+    // Older builds saved the fitted height even when the user never resized
+    // the window. Recognize that shape at standard Windows scaling steps.
+    final auto =
+        saved == null ||
+        saved == defaultWindowSize ||
+        _wasFitted(saved, display);
+    return WindowsWindowFit(display, auto ? null : saved);
+  }
+
+  static bool _near(Size a, Size b) =>
+      (a.width - b.width).abs() <= 1 && (a.height - b.height).abs() <= 1;
+
+  static bool _wasFitted(Size size, Display display) {
+    final area = workAreaOf(display).size;
+    if (_near(size, fittedWindowSize(area))) return true;
+    final scale = display.scaleFactor?.toDouble() ?? 1;
+    final insets = display.size - area as Offset;
+    for (final factor in const [1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 3.0]) {
+      final other = display.size * (scale / factor);
+      final work = Size(other.width - insets.dx, other.height - insets.dy);
+      if (_near(size, fittedWindowSize(work))) return true;
+    }
+    return false;
+  }
+
+  bool environmentChanged(WindowsWindowFit old) =>
+      old.display.id != display.id ||
+      old.display.scaleFactor != display.scaleFactor ||
+      workAreaOf(old.display) != workAreaOf(display);
+
+  Size get size {
+    final area = workAreaOf(display).size;
+    final manual = preferred;
+    if (manual == null) return fittedWindowSize(area);
+    return Size(
+      math.min(manual.width, area.width),
+      math.min(manual.height, area.height),
+    );
+  }
+
+  /// [settling] right after the app sized the window itself: a size that
+  /// differs then is Windows rounding at a fractional scale, and taking it as
+  /// the user's would keep a small window after returning to 100%.
+  WindowsWindowFit update(
+    Display current,
+    Size measured, {
+    bool settling = false,
+  }) {
+    final next = WindowsWindowFit(current, preferred);
+    if (settling || next.environmentChanged(this) || _near(measured, size)) {
+      return next;
+    }
+    return WindowsWindowFit(current, measured);
+  }
+
+  Rect bounds(Offset? position) {
+    final area = workAreaOf(display);
+    final target = size;
+    final origin = position ?? area.center - target.center(Offset.zero);
+    return Rect.fromLTWH(
+      origin.dx
+          .clamp(area.left, math.max(area.left, area.right - target.width))
+          .toDouble(),
+      origin.dy
+          .clamp(area.top, math.max(area.top, area.bottom - target.height))
+          .toDouble(),
+      target.width,
+      target.height,
+    );
+  }
 }
 
 class _InitFailureWindowListener with WindowListener {
