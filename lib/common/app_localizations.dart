@@ -93,6 +93,9 @@ String? coreLaunchBlockedMessage(
 }
 
 String userFacingErrorMessage(Object error, AppLocalizations appLocalizations) {
+  if (error is SubscriptionImportFailure) {
+    return error.message;
+  }
   if (error is SubscriptionImportException) {
     return subscriptionImportErrorMessage(error, appLocalizations);
   }

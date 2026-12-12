@@ -311,9 +311,34 @@ void SaveBackup(LPTSTR connection, const ProxySettings& settings)
   RegCloseKey(key);
 }
 
+// Removes [path] only while it holds neither subkeys nor values.
+void DeleteKeyIfEmpty(const wchar_t* path)
+{
+  HKEY key = nullptr;
+  if (RegOpenKeyExW(HKEY_CURRENT_USER, path, 0, KEY_READ, &key) !=
+      ERROR_SUCCESS)
+  {
+    return;
+  }
+  DWORD subkeys = 0;
+  DWORD values = 0;
+  const bool read =
+      RegQueryInfoKeyW(
+          key, nullptr, nullptr, nullptr, &subkeys, nullptr, nullptr, &values,
+          nullptr, nullptr, nullptr, nullptr) == ERROR_SUCCESS;
+  RegCloseKey(key);
+  if (read && subkeys == 0 && values == 0)
+  {
+    RegDeleteKeyW(HKEY_CURRENT_USER, path);
+  }
+}
+
 void DropBackup(LPTSTR connection)
 {
   RegDeleteTreeW(HKEY_CURRENT_USER, BackupKeyOf(connection).c_str());
+  // Once no connection has a copy left, leave no empty keys behind.
+  DeleteKeyIfEmpty(kBackupKey);
+  DeleteKeyIfEmpty(L"Software\\Nur Connect");
 }
 
 bool IsOurs(const ProxySettings& settings);

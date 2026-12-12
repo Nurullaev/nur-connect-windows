@@ -1065,6 +1065,8 @@
   "nurConnect": "Conectar",
   "nurDisconnect": "Desconectar",
   "nurTakeoverHint": "Activa TUN o el proxy del sistema para enrutar el tráfico a través de Nur Connect.",
+  "nurProxyOnly": "Solo proxy",
+  "nurProxyOnlyHint": "Solo las apps configuradas con el proxy 127.0.0.1:{port} pasan por Nur Connect. Activa la VPN o el proxy del sistema para todo el tráfico.",
   "nurUpdateLater": "Más tarde",
   "nurUpdatesHint": "Nur Connect te ofrecerá una nueva versión cuando esté disponible. Las actualizaciones se instalan con tu confirmación.",
   "nurServers": "Servidores",

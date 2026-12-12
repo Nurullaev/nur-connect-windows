@@ -9011,6 +9011,21 @@ class AppLocalizations {
     );
   }
 
+  /// `Proxy only`
+  String get nurProxyOnly {
+    return Intl.message('Proxy only', name: 'nurProxyOnly', desc: '', args: []);
+  }
+
+  /// `Only apps set to use the proxy 127.0.0.1:{port} go through Nur Connect. Turn on VPN or the system proxy for all traffic.`
+  String nurProxyOnlyHint(Object port) {
+    return Intl.message(
+      'Only apps set to use the proxy 127.0.0.1:$port go through Nur Connect. Turn on VPN or the system proxy for all traffic.',
+      name: 'nurProxyOnlyHint',
+      desc: '',
+      args: [port],
+    );
+  }
+
   /// `Later`
   String get nurUpdateLater {
     return Intl.message('Later', name: 'nurUpdateLater', desc: '', args: []);

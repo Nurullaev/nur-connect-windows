@@ -158,3 +158,13 @@ void checkSubscriptionResponse(Uint8List bytes) {
     }
   }
 }
+
+/// A first import's failure, already worded for the user.
+class SubscriptionImportFailure implements Exception {
+  const SubscriptionImportFailure(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}

@@ -1065,6 +1065,8 @@
   "nurConnect": "接続",
   "nurDisconnect": "切断",
   "nurTakeoverHint": "Nur Connect 経由で通信するには、TUN またはシステムプロキシを有効にしてください。",
+  "nurProxyOnly": "プロキシのみ",
+  "nurProxyOnlyHint": "プロキシ 127.0.0.1:{port} を使うよう設定したアプリだけが Nur Connect を経由します。すべての通信には VPN またはシステムプロキシをオンにしてください。",
   "nurUpdateLater": "後で",
   "nurUpdatesHint": "新しいバージョンが利用可能になると Nur Connect がお知らせします。更新は確認後にインストールされます。",
   "nurServers": "サーバー",

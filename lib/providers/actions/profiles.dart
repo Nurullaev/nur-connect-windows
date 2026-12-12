@@ -592,19 +592,41 @@ class ProfilesAction extends _$ProfilesAction {
             sendDeviceHeaders: sendDeviceHeaders,
           );
         } on SubscriptionImportException catch (error, trace) {
-          if (!error.isRefusal || error.told) rethrow;
-          unawaited(
-            _explainRefusal(
-              Profile.normal(sendDeviceHeaders: sendDeviceHeaders),
-              error,
-            ),
-          );
-          Error.throwWithStackTrace(error.asTold, trace);
+          if (error.isRefusal && !error.told) {
+            unawaited(
+              _explainRefusal(
+                Profile.normal(sendDeviceHeaders: sendDeviceHeaders),
+                error,
+              ),
+            );
+            Error.throwWithStackTrace(error.asTold, trace);
+          }
+          if (error.told) rethrow;
+          _throwAsFirstImport(error, trace);
+        } catch (error, trace) {
+          // A link from a bot or a site is a first import too: a server's
+          // answer is worded as the import form words it, e.g. a 502
+          // suggests checking the link. Other failures keep their message.
+          if (networkResponseStatus(error) == null) rethrow;
+          _throwAsFirstImport(error, trace);
         }
       },
       title: currentAppLocalizations.addProfile,
     );
     return profile;
+  }
+
+  Never _throwAsFirstImport(Object error, StackTrace trace) {
+    Error.throwWithStackTrace(
+      SubscriptionImportFailure(
+        subscriptionImportErrorMessage(
+          error,
+          currentAppLocalizations,
+          firstImport: true,
+        ),
+      ),
+      trace,
+    );
   }
 
   /// Throws on failure so the import dialog can keep the link and retry.

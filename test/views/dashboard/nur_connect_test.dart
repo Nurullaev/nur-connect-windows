@@ -236,9 +236,37 @@ void main() {
     final button = tester.widget<NurPowerButton>(
       find.byKey(const ValueKey('nur-connect-toggle')),
     );
-    expect(button.state, isNot(NurPowerState.changing));
+    expect(button.state, NurPowerState.connected);
     expect(button.caption, '00:00:05');
     expect(button.onPressed, isNotNull);
+    expect(find.text(currentAppLocalizations.nurProxyOnly), findsOne);
+    expect(find.text(currentAppLocalizations.disconnected), findsNothing);
+    expect(find.byKey(const ValueKey('nur-proxy-only')), findsOne);
+  });
+
+  testWidgets('a desktop run with neither TUN nor system proxy is proxy only', (
+    tester,
+  ) async {
+    final container = await pump(tester);
+    container
+        .read(patchClashConfigProvider.notifier)
+        .update((state) => state.copyWith.tun(enable: false));
+    container
+        .read(networkSettingProvider.notifier)
+        .update((state) => state.copyWith(systemProxy: false));
+    container.read(runTimeProvider.notifier).value = 7000;
+    await tester.pump();
+    final button = tester.widget<NurPowerButton>(
+      find.byKey(const ValueKey('nur-connect-toggle')),
+    );
+    expect(button.state, NurPowerState.connected);
+    expect(button.caption, '00:00:07');
+    expect(find.text(currentAppLocalizations.nurProxyOnly), findsOne);
+    expect(find.text(currentAppLocalizations.nurProxyOnlyHint(7890)), findsOne);
+
+    container.read(runTimeProvider.notifier).value = null;
+    await tester.pump();
+    expect(find.text(currentAppLocalizations.disconnected), findsOne);
   });
 
   testWidgets('a connected VPN lights the ring and shows time and speed', (

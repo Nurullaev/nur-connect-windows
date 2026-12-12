@@ -413,6 +413,12 @@ class _PowerPanelState extends ConsumerState<_PowerPanel> {
     final ready =
         active && (androidVpn == null || !routing || startedAt != null);
     final connected = ready && routing;
+    // The core serves its local proxy, but nothing routes the system through
+    // it: only apps pointed at 127.0.0.1 use it. Not "Disconnected".
+    final proxyOnly = ready && !routing;
+    final mixedPort = ref.watch(
+      patchClashConfigProvider.select((state) => state.mixedPort),
+    );
     final time = startedAt == null
         ? runTime
         : math.max(0, DateTime.now().millisecondsSinceEpoch - startedAt);
@@ -450,6 +456,8 @@ class _PowerPanelState extends ConsumerState<_PowerPanel> {
         ? l10n.suspended
         : connected
         ? l10n.connected
+        : proxyOnly
+        ? l10n.nurProxyOnly
         : l10n.disconnected;
     final muted = AppTextStyle.footnote
         .of(context)
@@ -462,7 +470,7 @@ class _PowerPanelState extends ConsumerState<_PowerPanel> {
           key: const ValueKey('nur-connect-toggle'),
           state: changing
               ? NurPowerState.changing
-              : connected
+              : connected || proxyOnly
               ? NurPowerState.connected
               : NurPowerState.idle,
           label: running ? l10n.nurDisconnect : l10n.nurConnect,
@@ -484,6 +492,13 @@ class _PowerPanelState extends ConsumerState<_PowerPanel> {
         if (expired)
           Text(
             l10n.nurRenewToConnect,
+            textAlign: TextAlign.center,
+            style: muted,
+          )
+        else if (proxyOnly)
+          Text(
+            l10n.nurProxyOnlyHint(mixedPort),
+            key: const ValueKey('nur-proxy-only'),
             textAlign: TextAlign.center,
             style: muted,
           )

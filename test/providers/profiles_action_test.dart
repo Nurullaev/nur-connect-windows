@@ -242,6 +242,32 @@ void main() {
     expect(container.read(profilesProvider), isEmpty);
   });
 
+  testWidgets('a link answered with 502 suggests checking the link', (
+    tester,
+  ) async {
+    final action = container.read(profilesActionProvider.notifier);
+    action.fetch =
+        (
+          url, {
+          Duration timeout = downloadTimeoutDuration,
+          Map<String, String> headers = const {},
+        }) async => throw _status(502);
+    await pumpHost(tester);
+
+    final added = await tester.runAsync(
+      () => action.addProfileFromLink(
+        'https://example.test/sub',
+        sendDeviceHeaders: false,
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+
+    expect(added, isNull);
+    expect(find.text(currentAppLocalizations.nurImportBadGateway), findsOne);
+    expect(container.read(profilesProvider), isEmpty);
+  });
+
   Future<List<Map>> savedProxies(Profile profile) async {
     final config = loadYaml(await (await profile.file).readAsString()) as Map;
     return [for (final proxy in config['proxies'] as List) proxy as Map];
