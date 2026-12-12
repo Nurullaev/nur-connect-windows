@@ -542,14 +542,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "discardChanges": MessageLookupByLibrary.simpleMessage("是否放弃更改？"),
     "disclaimer": MessageLookupByLibrary.simpleMessage("免责声明"),
     "disclaimerDesc": MessageLookupByLibrary.simpleMessage(
-      "Nur Connect 是基于 Mihomo 内核的免费开源客户端。下面简要说明它做什么、不做什么以及收集哪些数据。点击“我同意”即表示接受这些条款。",
+      "Nur Connect 是基于 Mihomo 内核的免费开源客户端。下面简要说明它做什么、不做什么以及会传送哪些数据。点击“我同意”即表示接受这些条款。",
     ),
     "disclaimerLicenseContent": MessageLookupByLibrary.simpleMessage(
       "源代码以 GPL-3.0 许可证开放。Mihomo 内核及其他第三方组件使用各自的许可证。作者不对经修改或由第三方分发的版本负责。",
     ),
     "disclaimerLicenseTitle": MessageLookupByLibrary.simpleMessage("许可证"),
     "disclaimerPrivacyContent": MessageLookupByLibrary.simpleMessage(
-      "为排查问题，本程序通过 Google Firebase 收集技术数据：崩溃报告、程序和系统版本、设备型号以及匿名的功能使用统计。\n\n订阅链接、配置内容、服务器、访问过的网站、连接、流量和日志不会被收集，也不会发送到任何地方，它们只保存在您的设备上。",
+      "本应用不收集分析数据，也不发送崩溃报告。订阅链接、配置内容、服务器、访问过的网站、连接、流量和日志都保留在您的设备上。日志压缩包只在您要求时生成，并由您自己发送。\n\n添加或更新订阅时，应用会向服务商发送设备 ID（HWID）、设备型号和系统版本，以便服务商统计您的设备数。您可以在配置设置中关闭此功能。应用更新和地理数据库从 GitHub 下载。",
     ),
     "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage("数据"),
     "disclaimerResponsibilityContent": MessageLookupByLibrary.simpleMessage(
@@ -1004,9 +1004,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "numberTip": m60,
     "nurAddSubscription": MessageLookupByLibrary.simpleMessage("添加订阅"),
     "nurBot": MessageLookupByLibrary.simpleMessage("机器人"),
+    "nurCabinet": MessageLookupByLibrary.simpleMessage("账户"),
     "nurChooseServer": MessageLookupByLibrary.simpleMessage("选择服务器"),
     "nurConnect": MessageLookupByLibrary.simpleMessage("连接"),
     "nurConnectionMode": MessageLookupByLibrary.simpleMessage("连接模式"),
+    "nurDeviceLimitFreeSlot": MessageLookupByLibrary.simpleMessage(
+      "要连接此设备，请在服务商的机器人或账户中删除旧设备。在其他应用中删除订阅不会释放名额。",
+    ),
     "nurDisconnect": MessageLookupByLibrary.simpleMessage("断开连接"),
     "nurDisconnectToChangeMode": MessageLookupByLibrary.simpleMessage(
       "断开连接后才能更改连接模式。",
@@ -1020,6 +1024,12 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "nurImportInvalidConfig": MessageLookupByLibrary.simpleMessage(
       "无法验证订阅。请尝试更新，或联系服务商。已保存的配置未改动。",
+    ),
+    "nurImportInvalidConfigFirst": MessageLookupByLibrary.simpleMessage(
+      "无法验证订阅。请重试，或联系服务商。",
+    ),
+    "nurImportMissingScheme": MessageLookupByLibrary.simpleMessage(
+      "链接粘贴不完整。请复制完整链接——它以 https:// 开头",
     ),
     "nurImportUnsupportedProxyType": MessageLookupByLibrary.simpleMessage(
       "订阅包含 Nur Connect 不支持的服务器类型。请联系服务商获取兼容的订阅。",

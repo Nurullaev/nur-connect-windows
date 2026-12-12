@@ -742,14 +742,14 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "disclaimer": MessageLookupByLibrary.simpleMessage("Avertissement"),
     "disclaimerDesc": MessageLookupByLibrary.simpleMessage(
-      "Nur Connect est un client gratuit et open source basé sur le cœur Mihomo. Voici en bref ce qu’il fait, ce qu’il ne fait pas et quelles données il collecte. En appuyant sur « J’accepte », vous acceptez ces conditions.",
+      "Nur Connect est un client gratuit et open source basé sur le cœur Mihomo. Voici en bref ce qu’il fait, ce qu’il ne fait pas et quelles données il transmet. En appuyant sur « J’accepte », vous acceptez ces conditions.",
     ),
     "disclaimerLicenseContent": MessageLookupByLibrary.simpleMessage(
       "Le code source est ouvert sous licence GPL-3.0. Le cœur Mihomo et les autres composants tiers ont leurs propres licences. Les auteurs ne répondent pas des versions modifiées ou distribuées par des tiers.",
     ),
     "disclaimerLicenseTitle": MessageLookupByLibrary.simpleMessage("Licence"),
     "disclaimerPrivacyContent": MessageLookupByLibrary.simpleMessage(
-      "Pour trouver les bugs, l’application collecte des données techniques via Google Firebase : rapports de plantage, versions de l’application et du système, modèle de l’appareil et statistiques anonymisées d’utilisation des fonctions.\n\nLes liens d’abonnement, le contenu des configurations, les serveurs, les sites visités, les connexions, le trafic et les journaux ne sont jamais collectés ni envoyés. Ils restent uniquement sur votre appareil.",
+      "L’application ne collecte aucune statistique et n’envoie aucun rapport de plantage. Les liens d’abonnement, le contenu des configurations, les serveurs, les sites visités, les connexions, le trafic et les journaux restent sur votre appareil. Une archive des journaux n’est créée qu’à votre demande, et c’est vous qui l’envoyez.\n\nLors de l’ajout ou de la mise à jour d’un abonnement, l’application transmet à votre fournisseur l’identifiant de l’appareil (HWID), son modèle et la version du système, afin qu’il compte vos appareils. Vous pouvez le désactiver dans les réglages du profil. Les mises à jour de l’application et les bases géographiques sont téléchargées depuis GitHub.",
     ),
     "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage(
       "Vos données",
@@ -1376,12 +1376,16 @@ class MessageLookup extends MessageLookupByLibrary {
       "Ajouter un abonnement",
     ),
     "nurBot": MessageLookupByLibrary.simpleMessage("Bot"),
+    "nurCabinet": MessageLookupByLibrary.simpleMessage("Espace client"),
     "nurChooseServer": MessageLookupByLibrary.simpleMessage(
       "Choisissez un serveur",
     ),
     "nurConnect": MessageLookupByLibrary.simpleMessage("Se connecter"),
     "nurConnectionMode": MessageLookupByLibrary.simpleMessage(
       "Mode de connexion",
+    ),
+    "nurDeviceLimitFreeSlot": MessageLookupByLibrary.simpleMessage(
+      "Pour connecter cet appareil, supprimez-en un ancien chez votre fournisseur, dans son bot ou votre espace client. Supprimer l’abonnement dans une autre application ne libère pas de place.",
     ),
     "nurDisconnect": MessageLookupByLibrary.simpleMessage("Se déconnecter"),
     "nurDisconnectToChangeMode": MessageLookupByLibrary.simpleMessage(
@@ -1398,6 +1402,12 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "nurImportInvalidConfig": MessageLookupByLibrary.simpleMessage(
       "Impossible de valider l’abonnement. Essayez de le mettre à jour ou contactez votre fournisseur. Votre profil enregistré a été conservé.",
+    ),
+    "nurImportInvalidConfigFirst": MessageLookupByLibrary.simpleMessage(
+      "Impossible de valider l’abonnement. Réessayez ou contactez votre fournisseur.",
+    ),
+    "nurImportMissingScheme": MessageLookupByLibrary.simpleMessage(
+      "Le lien est incomplet. Copiez-le en entier : il commence par https://",
     ),
     "nurImportUnsupportedProxyType": MessageLookupByLibrary.simpleMessage(
       "L’abonnement contient un type de serveur que Nur Connect ne prend pas en charge. Demandez un abonnement compatible à votre fournisseur.",

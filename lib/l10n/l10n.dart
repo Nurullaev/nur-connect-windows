@@ -2596,10 +2596,10 @@ class AppLocalizations {
     return Intl.message('Disclaimer', name: 'disclaimer', desc: '', args: []);
   }
 
-  /// `Nur Connect is a free, open-source client built on the Mihomo core. Here is a short note on what it does, what it does not do and what data it collects. By tapping “I agree” you accept these terms.`
+  /// `Nur Connect is a free, open-source client built on the Mihomo core. Here is a short note on what it does, what it does not do and what data it shares. By tapping “I agree” you accept these terms.`
   String get disclaimerDesc {
     return Intl.message(
-      'Nur Connect is a free, open-source client built on the Mihomo core. Here is a short note on what it does, what it does not do and what data it collects. By tapping “I agree” you accept these terms.',
+      'Nur Connect is a free, open-source client built on the Mihomo core. Here is a short note on what it does, what it does not do and what data it shares. By tapping “I agree” you accept these terms.',
       name: 'disclaimerDesc',
       desc: '',
       args: [],
@@ -2656,10 +2656,10 @@ class AppLocalizations {
     );
   }
 
-  /// `To find bugs the app collects technical data through Google Firebase: crash reports, the app and system versions, the device model and anonymised statistics on feature use.\n\nSubscription links, configuration contents, servers, visited sites, connections, traffic and logs are never collected or sent anywhere. They stay on your device only.`
+  /// `The app collects no analytics and sends no crash reports. Subscription links, configuration contents, servers, visited sites, connections, traffic and logs stay on your device. A log archive is made only when you ask for it, and you send it yourself.\n\nWhen a subscription is added or updated, the app sends your provider the device ID (HWID), its model and system version, so the provider can count your devices. You can turn this off in the profile settings. App updates and geo databases are downloaded from GitHub.`
   String get disclaimerPrivacyContent {
     return Intl.message(
-      'To find bugs the app collects technical data through Google Firebase: crash reports, the app and system versions, the device model and anonymised statistics on feature use.\n\nSubscription links, configuration contents, servers, visited sites, connections, traffic and logs are never collected or sent anywhere. They stay on your device only.',
+      'The app collects no analytics and sends no crash reports. Subscription links, configuration contents, servers, visited sites, connections, traffic and logs stay on your device. A log archive is made only when you ask for it, and you send it yourself.\n\nWhen a subscription is added or updated, the app sends your provider the device ID (HWID), its model and system version, so the provider can count your devices. You can turn this off in the profile settings. App updates and geo databases are downloaded from GitHub.',
       name: 'disclaimerPrivacyContent',
       desc: '',
       args: [],
@@ -8844,6 +8844,41 @@ class AppLocalizations {
       desc: '',
       args: [],
     );
+  }
+
+  /// `The link is incomplete. Copy all of it — it starts with https://`
+  String get nurImportMissingScheme {
+    return Intl.message(
+      'The link is incomplete. Copy all of it — it starts with https://',
+      name: 'nurImportMissingScheme',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The subscription could not be validated. Try again or contact your provider.`
+  String get nurImportInvalidConfigFirst {
+    return Intl.message(
+      'The subscription could not be validated. Try again or contact your provider.',
+      name: 'nurImportInvalidConfigFirst',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `To connect this device, remove an old one at your provider — in its bot or account. Deleting the subscription in another app does not free a place.`
+  String get nurDeviceLimitFreeSlot {
+    return Intl.message(
+      'To connect this device, remove an old one at your provider — in its bot or account. Deleting the subscription in another app does not free a place.',
+      name: 'nurDeviceLimitFreeSlot',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Account`
+  String get nurCabinet {
+    return Intl.message('Account', name: 'nurCabinet', desc: '', args: []);
   }
 
   /// `The subscription contains a server type that Nur Connect does not support. Ask your provider for a compatible subscription.`

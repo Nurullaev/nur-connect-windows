@@ -114,13 +114,22 @@ String userFacingErrorMessage(Object error, AppLocalizations appLocalizations) {
 }
 
 /// Import failures must not expose a URL token or a line of a downloaded config.
-String subscriptionImportErrorMessage(Object error, AppLocalizations l10n) {
+/// A [firstImport] has no saved profile to keep, so it is not promised one.
+String subscriptionImportErrorMessage(
+  Object error,
+  AppLocalizations l10n, {
+  bool firstImport = false,
+}) {
   if (error is SubscriptionImportException) {
     return switch (error.issue) {
       SubscriptionImportIssue.invalidLink => l10n.invalidLinkTip,
+      SubscriptionImportIssue.missingScheme => l10n.nurImportMissingScheme,
       SubscriptionImportIssue.emptyResponse => l10n.nurImportEmptyResponse,
       SubscriptionImportIssue.wrongFormat => l10n.nurImportWrongFormat,
-      SubscriptionImportIssue.invalidConfig => l10n.nurImportInvalidConfig,
+      SubscriptionImportIssue.invalidConfig =>
+        firstImport
+            ? l10n.nurImportInvalidConfigFirst
+            : l10n.nurImportInvalidConfig,
       SubscriptionImportIssue.unsupportedProxyType =>
         l10n.nurImportUnsupportedProxyType,
       SubscriptionImportIssue.deviceLimit => l10n.deviceLimitReached,

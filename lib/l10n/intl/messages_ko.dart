@@ -580,14 +580,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "discardChanges": MessageLookupByLibrary.simpleMessage("변경 사항을 취소하시겠습니까?"),
     "disclaimer": MessageLookupByLibrary.simpleMessage("면책 조항"),
     "disclaimerDesc": MessageLookupByLibrary.simpleMessage(
-      "Nur Connect는 Mihomo 코어 기반의 무료 오픈소스 클라이언트입니다. 무엇을 하고, 무엇을 하지 않으며, 어떤 데이터를 수집하는지 간단히 안내합니다. “동의합니다”를 누르면 이 조건에 동의하는 것입니다.",
+      "Nur Connect는 Mihomo 코어 기반의 무료 오픈소스 클라이언트입니다. 무엇을 하고, 무엇을 하지 않으며, 어떤 데이터를 전송하는지 간단히 안내합니다. “동의합니다”를 누르면 이 조건에 동의하는 것입니다.",
     ),
     "disclaimerLicenseContent": MessageLookupByLibrary.simpleMessage(
       "소스 코드는 GPL-3.0 라이선스로 공개되어 있습니다. Mihomo 코어와 기타 제3자 구성 요소는 각자의 라이선스를 따릅니다. 수정되었거나 제3자가 배포한 빌드에 대해 작성자는 책임지지 않습니다.",
     ),
     "disclaimerLicenseTitle": MessageLookupByLibrary.simpleMessage("라이선스"),
     "disclaimerPrivacyContent": MessageLookupByLibrary.simpleMessage(
-      "오류를 찾기 위해 이 앱은 Google Firebase를 통해 기술 데이터를 수집합니다. 충돌 보고서, 앱과 시스템 버전, 기기 모델, 익명화된 기능 사용 통계입니다.\n\n구독 링크, 설정 내용, 서버, 방문한 사이트, 연결, 트래픽, 로그는 수집하거나 어디로도 전송하지 않습니다. 기기에만 남습니다.",
+      "앱은 분석 데이터를 수집하지 않으며 충돌 보고서도 보내지 않습니다. 구독 링크, 설정 내용, 서버, 방문한 사이트, 연결, 트래픽, 로그는 기기에 남습니다. 로그 압축 파일은 요청할 때만 만들어지며 직접 보내야 합니다.\n\n구독을 추가하거나 업데이트할 때 앱은 제공업체가 기기 수를 셀 수 있도록 기기 ID(HWID), 모델, 시스템 버전을 제공업체에 보냅니다. 프로필 설정에서 끌 수 있습니다. 앱 업데이트와 지리 데이터베이스는 GitHub에서 내려받습니다.",
     ),
     "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage("데이터"),
     "disclaimerResponsibilityContent": MessageLookupByLibrary.simpleMessage(
@@ -1082,9 +1082,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "numberTip": m60,
     "nurAddSubscription": MessageLookupByLibrary.simpleMessage("구독 추가"),
     "nurBot": MessageLookupByLibrary.simpleMessage("봇"),
+    "nurCabinet": MessageLookupByLibrary.simpleMessage("계정"),
     "nurChooseServer": MessageLookupByLibrary.simpleMessage("서버 선택"),
     "nurConnect": MessageLookupByLibrary.simpleMessage("연결"),
     "nurConnectionMode": MessageLookupByLibrary.simpleMessage("연결 모드"),
+    "nurDeviceLimitFreeSlot": MessageLookupByLibrary.simpleMessage(
+      "이 기기를 연결하려면 제공업체의 봇이나 계정에서 이전 기기를 삭제하세요. 다른 앱에서 구독을 삭제해도 자리가 비지 않습니다.",
+    ),
     "nurDisconnect": MessageLookupByLibrary.simpleMessage("연결 해제"),
     "nurDisconnectToChangeMode": MessageLookupByLibrary.simpleMessage(
       "연결 모드를 변경하려면 연결을 해제하세요.",
@@ -1098,6 +1102,12 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "nurImportInvalidConfig": MessageLookupByLibrary.simpleMessage(
       "구독을 검증할 수 없습니다. 업데이트하거나 제공업체에 문의하세요. 저장된 프로필은 유지되었습니다.",
+    ),
+    "nurImportInvalidConfigFirst": MessageLookupByLibrary.simpleMessage(
+      "구독을 검증할 수 없습니다. 다시 시도하거나 제공업체에 문의하세요.",
+    ),
+    "nurImportMissingScheme": MessageLookupByLibrary.simpleMessage(
+      "링크가 일부만 붙여넣어졌습니다. https://로 시작하는 링크 전체를 복사하세요",
     ),
     "nurImportUnsupportedProxyType": MessageLookupByLibrary.simpleMessage(
       "구독에 Nur Connect가 지원하지 않는 유형의 서버가 있습니다. 제공업체에 호환되는 구독을 요청하세요.",

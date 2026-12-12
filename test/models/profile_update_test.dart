@@ -24,12 +24,19 @@ Response<Uint8List> _answer(
   }),
 );
 
-DioException _status(String url, int status) => DioException.badResponse(
+DioException _status(
+  String url,
+  int status, {
+  Map<String, String> headers = const {},
+}) => DioException.badResponse(
   statusCode: status,
   requestOptions: RequestOptions(path: url),
   response: Response(
     requestOptions: RequestOptions(path: url),
     statusCode: status,
+    headers: Headers.fromMap({
+      for (final MapEntry(:key, :value) in headers.entries) key: [value],
+    }),
   ),
 );
 
@@ -142,6 +149,45 @@ void main() {
       }
     },
   );
+
+  test('a refusal sent with an HTTP error status is still a refusal', () async {
+    for (final (header, issue) in [
+      ('x-hwid-max-devices-reached', SubscriptionImportIssue.deviceLimit),
+      ('x-hwid-not-supported', SubscriptionImportIssue.deviceUnsupported),
+    ]) {
+      for (final status in [403, 429]) {
+        final fetch = _Fetcher({
+          _primary: _status(
+            _primary,
+            status,
+            headers: {header: 'true', 'support-url': 'https://help.test'},
+          ),
+          _moved: _answer('new'),
+        });
+        await expectLater(
+          profile().update(validate: valid, fetch: fetch.call),
+          throwsA(
+            isA<SubscriptionImportException>()
+                .having((e) => e.issue, 'issue', issue)
+                .having(
+                  (e) => e.providerHeaders['support-url'],
+                  'support',
+                  'https://help.test',
+                ),
+          ),
+        );
+        expect(fetch.calls.map((call) => call.$1), [_primary]);
+      }
+    }
+  });
+
+  test('an HTTP error without a refusal stays a network error', () async {
+    final fetch = _Fetcher({_primary: _status(_primary, 403)});
+    await expectLater(
+      profile(hosts: '').update(validate: valid, fetch: fetch.call),
+      throwsA(isA<DioException>()),
+    );
+  });
 
   test('a fallback HWID refusal is not hidden by another fallback', () async {
     final before = profile(hosts: 'new.example.com, third.example.com');

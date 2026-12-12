@@ -739,14 +739,14 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "disclaimer": MessageLookupByLibrary.simpleMessage("Aviso legal"),
     "disclaimerDesc": MessageLookupByLibrary.simpleMessage(
-      "Nur Connect es un cliente gratuito y de código abierto basado en el núcleo Mihomo. Aquí tienes en breve qué hace, qué no hace y qué datos recoge. Al pulsar «Acepto» aceptas estas condiciones.",
+      "Nur Connect es un cliente gratuito y de código abierto basado en el núcleo Mihomo. Aquí tienes en breve qué hace, qué no hace y qué datos comparte. Al pulsar «Acepto» aceptas estas condiciones.",
     ),
     "disclaimerLicenseContent": MessageLookupByLibrary.simpleMessage(
       "El código fuente es abierto bajo la licencia GPL-3.0. El núcleo Mihomo y otros componentes de terceros tienen sus propias licencias. Los autores no responden por compilaciones modificadas o distribuidas por terceros.",
     ),
     "disclaimerLicenseTitle": MessageLookupByLibrary.simpleMessage("Licencia"),
     "disclaimerPrivacyContent": MessageLookupByLibrary.simpleMessage(
-      "Para encontrar errores, la aplicación recoge datos técnicos mediante Google Firebase: informes de fallos, versiones de la aplicación y del sistema, modelo del dispositivo y estadísticas anónimas de uso de funciones.\n\nLos enlaces de suscripción, el contenido de las configuraciones, los servidores, los sitios visitados, las conexiones, el tráfico y los registros nunca se recogen ni se envían. Se quedan solo en tu dispositivo.",
+      "La app no recoge analíticas ni envía informes de errores. Los enlaces de suscripción, el contenido de las configuraciones, los servidores, los sitios visitados, las conexiones, el tráfico y los registros se quedan en tu dispositivo. El archivo de registros solo se crea cuando lo pides y lo envías tú.\n\nAl añadir o actualizar una suscripción, la app envía a tu proveedor el identificador del dispositivo (HWID), su modelo y la versión del sistema, para que cuente tus dispositivos. Puedes desactivarlo en los ajustes del perfil. Las actualizaciones de la app y las bases geográficas se descargan de GitHub.",
     ),
     "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage("Tus datos"),
     "disclaimerResponsibilityContent": MessageLookupByLibrary.simpleMessage(
@@ -1379,12 +1379,16 @@ class MessageLookup extends MessageLookupByLibrary {
       "Añadir suscripción",
     ),
     "nurBot": MessageLookupByLibrary.simpleMessage("Bot"),
+    "nurCabinet": MessageLookupByLibrary.simpleMessage("Cuenta"),
     "nurChooseServer": MessageLookupByLibrary.simpleMessage(
       "Elige un servidor",
     ),
     "nurConnect": MessageLookupByLibrary.simpleMessage("Conectar"),
     "nurConnectionMode": MessageLookupByLibrary.simpleMessage(
       "Modo de conexión",
+    ),
+    "nurDeviceLimitFreeSlot": MessageLookupByLibrary.simpleMessage(
+      "Para conectar este dispositivo, elimina uno antiguo en tu proveedor, en su bot o en tu cuenta. Borrar la suscripción en otra app no libera la plaza.",
     ),
     "nurDisconnect": MessageLookupByLibrary.simpleMessage("Desconectar"),
     "nurDisconnectToChangeMode": MessageLookupByLibrary.simpleMessage(
@@ -1401,6 +1405,12 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "nurImportInvalidConfig": MessageLookupByLibrary.simpleMessage(
       "No se pudo validar la suscripción. Intenta actualizarla o contacta con tu proveedor. Tu perfil guardado se ha conservado.",
+    ),
+    "nurImportInvalidConfigFirst": MessageLookupByLibrary.simpleMessage(
+      "No se pudo validar la suscripción. Inténtalo de nuevo o contacta con tu proveedor.",
+    ),
+    "nurImportMissingScheme": MessageLookupByLibrary.simpleMessage(
+      "El enlace está incompleto. Cópialo entero: empieza por https://",
     ),
     "nurImportUnsupportedProxyType": MessageLookupByLibrary.simpleMessage(
       "La suscripción contiene un tipo de servidor no compatible con Nur Connect. Solicita a tu proveedor una suscripción compatible.",

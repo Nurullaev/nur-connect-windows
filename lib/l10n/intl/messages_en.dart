@@ -698,14 +698,14 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "disclaimer": MessageLookupByLibrary.simpleMessage("Disclaimer"),
     "disclaimerDesc": MessageLookupByLibrary.simpleMessage(
-      "Nur Connect is a free, open-source client built on the Mihomo core. Here is a short note on what it does, what it does not do and what data it collects. By tapping “I agree” you accept these terms.",
+      "Nur Connect is a free, open-source client built on the Mihomo core. Here is a short note on what it does, what it does not do and what data it shares. By tapping “I agree” you accept these terms.",
     ),
     "disclaimerLicenseContent": MessageLookupByLibrary.simpleMessage(
       "The source code is open under the GPL-3.0 license. The Mihomo core and other third-party components carry their own licenses. The authors are not responsible for modified builds or builds distributed by third parties.",
     ),
     "disclaimerLicenseTitle": MessageLookupByLibrary.simpleMessage("License"),
     "disclaimerPrivacyContent": MessageLookupByLibrary.simpleMessage(
-      "To find bugs the app collects technical data through Google Firebase: crash reports, the app and system versions, the device model and anonymised statistics on feature use.\n\nSubscription links, configuration contents, servers, visited sites, connections, traffic and logs are never collected or sent anywhere. They stay on your device only.",
+      "The app collects no analytics and sends no crash reports. Subscription links, configuration contents, servers, visited sites, connections, traffic and logs stay on your device. A log archive is made only when you ask for it, and you send it yourself.\n\nWhen a subscription is added or updated, the app sends your provider the device ID (HWID), its model and system version, so the provider can count your devices. You can turn this off in the profile settings. App updates and geo databases are downloaded from GitHub.",
     ),
     "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage("Your data"),
     "disclaimerResponsibilityContent": MessageLookupByLibrary.simpleMessage(
@@ -1288,10 +1288,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "Add subscription",
     ),
     "nurBot": MessageLookupByLibrary.simpleMessage("Bot"),
+    "nurCabinet": MessageLookupByLibrary.simpleMessage("Account"),
     "nurChooseServer": MessageLookupByLibrary.simpleMessage("Choose a server"),
     "nurConnect": MessageLookupByLibrary.simpleMessage("Connect"),
     "nurConnectionMode": MessageLookupByLibrary.simpleMessage(
       "Connection mode",
+    ),
+    "nurDeviceLimitFreeSlot": MessageLookupByLibrary.simpleMessage(
+      "To connect this device, remove an old one at your provider — in its bot or account. Deleting the subscription in another app does not free a place.",
     ),
     "nurDisconnect": MessageLookupByLibrary.simpleMessage("Disconnect"),
     "nurDisconnectToChangeMode": MessageLookupByLibrary.simpleMessage(
@@ -1308,6 +1312,12 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "nurImportInvalidConfig": MessageLookupByLibrary.simpleMessage(
       "The subscription could not be validated. Try updating it or contact your provider. Your saved profile has been kept.",
+    ),
+    "nurImportInvalidConfigFirst": MessageLookupByLibrary.simpleMessage(
+      "The subscription could not be validated. Try again or contact your provider.",
+    ),
+    "nurImportMissingScheme": MessageLookupByLibrary.simpleMessage(
+      "The link is incomplete. Copy all of it — it starts with https://",
     ),
     "nurImportUnsupportedProxyType": MessageLookupByLibrary.simpleMessage(
       "The subscription contains a server type that Nur Connect does not support. Ask your provider for a compatible subscription.",

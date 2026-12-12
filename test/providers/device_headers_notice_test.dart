@@ -17,6 +17,8 @@ Profile _profile({
   bool unsupported = false,
   bool sends = true,
   String? support,
+  String? bot,
+  String? account,
 }) => Profile(
   id: 1,
   autoUpdateDuration: Duration.zero,
@@ -27,6 +29,8 @@ Profile _profile({
     if (unsupported) 'x-hwid-not-supported': 'true',
     if (unsupported) 'announce': 'Welcome back!',
     'support-url': ?support,
+    'bot-url': ?bot,
+    'account-url': ?account,
   },
 );
 
@@ -71,14 +75,46 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(l10n.deviceLimitReached), findsOneWidget);
-    expect(find.text(_notice), findsOneWidget);
+    expect(find.textContaining(_notice), findsOneWidget);
     expect(find.widgetWithText(TextButton, l10n.support), findsOneWidget);
     expect(find.widgetWithText(TextButton, l10n.confirm), findsOneWidget);
 
     await tester.tap(find.widgetWithText(TextButton, l10n.confirm));
     await tester.pumpAndSettle();
-    expect(find.text(_notice), findsNothing);
+    expect(find.textContaining(_notice), findsNothing);
     expect(tester.takeException(), null);
+  });
+
+  testWidgets('a full plan explains how to free a place and leads to the bot', (
+    tester,
+  ) async {
+    await pumpHost(tester);
+    final l10n = currentAppLocalizations;
+
+    notice(
+      _profile(
+        limit: true,
+        support: 'https://help.example.com',
+        bot: 'https://t.me/example_bot',
+        account: 'https://cabinet.example.com',
+      ),
+      manual: true,
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining(l10n.nurDeviceLimitFreeSlot), findsOneWidget);
+    expect(find.widgetWithText(TextButton, l10n.nurBot), findsOneWidget);
+    expect(find.widgetWithText(TextButton, l10n.support), findsNothing);
+    await tester.tap(find.widgetWithText(TextButton, l10n.confirm));
+    await tester.pumpAndSettle();
+
+    notice(
+      _profile(limit: true, account: 'https://cabinet.example.com'),
+      manual: true,
+    );
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextButton, l10n.nurCabinet), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, l10n.confirm));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('without a support link the notice only confirms', (
@@ -103,11 +139,11 @@ void main() {
 
     notice(_profile(limit: true), before: _profile(limit: true), manual: false);
     await tester.pumpAndSettle();
-    expect(find.text(_notice), findsNothing);
+    expect(find.textContaining(_notice), findsNothing);
 
     notice(_profile(limit: true), before: _profile(), manual: false);
     await tester.pumpAndSettle();
-    expect(find.text(_notice), findsOneWidget);
+    expect(find.textContaining(_notice), findsOneWidget);
     await tester.tap(find.text(currentAppLocalizations.confirm));
     await tester.pumpAndSettle();
   });

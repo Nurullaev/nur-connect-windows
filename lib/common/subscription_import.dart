@@ -6,6 +6,9 @@ import 'string.dart';
 
 enum SubscriptionImportIssue {
   invalidLink,
+
+  /// A web address without its `https://`, or with the start cut off.
+  missingScheme,
   emptyResponse,
   wrongFormat,
   invalidConfig,
@@ -80,8 +83,10 @@ String _subscriptionUrl(String text) {
       (uri.scheme != 'http' && uri.scheme != 'https') ||
       uri.host.isEmpty ||
       RegExp(r'\s').hasMatch(text)) {
-    throw const SubscriptionImportException(
-      SubscriptionImportIssue.invalidLink,
+    throw SubscriptionImportException(
+      _lacksScheme(text)
+          ? SubscriptionImportIssue.missingScheme
+          : SubscriptionImportIssue.invalidLink,
     );
   }
   try {
@@ -96,6 +101,24 @@ String _subscriptionUrl(String text) {
     );
   }
   return text;
+}
+
+/// `host.tld/path` with no scheme, or a scheme cut short at its start
+/// (`ttps://`, `tps://`, `ps://`, `s://`, `://`): copied without the beginning.
+bool _lacksScheme(String text) {
+  final cut = RegExp(
+    r'^(?:h?t?t?p?s?)://(.+)$',
+    caseSensitive: false,
+  ).firstMatch(text);
+  final rest = cut?.group(1) ?? (text.contains('://') ? null : text);
+  if (rest == null) return false;
+  final uri = Uri.tryParse('https://$rest');
+  return uri != null &&
+      uri.host.contains('.') &&
+      RegExp(
+        r'^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$',
+        caseSensitive: false,
+      ).hasMatch(uri.host);
 }
 
 /// An early format check, followed by the Core's full validation. Encrypted

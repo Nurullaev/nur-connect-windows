@@ -725,14 +725,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "Отказ от ответственности",
     ),
     "disclaimerDesc": MessageLookupByLibrary.simpleMessage(
-      "Nur Connect — бесплатный клиент с открытым исходным кодом на ядре Mihomo. Ниже коротко о том, что он делает, чего не делает и какие данные собирает. Нажимая «Я согласен», вы принимаете эти условия.",
+      "Nur Connect — бесплатный клиент с открытым исходным кодом на ядре Mihomo. Ниже коротко о том, что он делает, чего не делает и какие данные передаёт. Нажимая «Я согласен», вы принимаете эти условия.",
     ),
     "disclaimerLicenseContent": MessageLookupByLibrary.simpleMessage(
       "Исходный код открыт и распространяется по лицензии GPL-3.0. Ядро Mihomo и другие сторонние компоненты имеют собственные лицензии. За изменённые или распространяемые третьими лицами сборки авторы не отвечают.",
     ),
     "disclaimerLicenseTitle": MessageLookupByLibrary.simpleMessage("Лицензия"),
     "disclaimerPrivacyContent": MessageLookupByLibrary.simpleMessage(
-      "Для поиска ошибок программа собирает технические данные через Google Firebase: отчёты о сбоях, версию программы и системы, модель устройства и обезличенную статистику использования функций.\n\nАдреса подписок, содержимое конфигураций, серверы, посещённые сайты, подключения, трафик и журналы не собираются и никуда не отправляются. Они остаются только на вашем устройстве.",
+      "Программа не собирает аналитику и не отправляет отчёты о сбоях. Ссылки подписок, содержимое конфигураций, серверы, посещённые сайты, подключения, трафик и журналы остаются на вашем устройстве. Архив журналов создаётся только по вашей команде, и отправляете его вы сами.\n\nПри добавлении и обновлении подписки программа передаёт вашему провайдеру идентификатор устройства (HWID), его модель и версию системы — так провайдер учитывает лимит устройств. Передачу можно выключить в настройках профиля. Обновления программы и базы геоданных загружаются с GitHub.",
     ),
     "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage("Данные"),
     "disclaimerResponsibilityContent": MessageLookupByLibrary.simpleMessage(
@@ -1345,10 +1345,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "Добавить подписку",
     ),
     "nurBot": MessageLookupByLibrary.simpleMessage("Бот"),
+    "nurCabinet": MessageLookupByLibrary.simpleMessage("Кабинет"),
     "nurChooseServer": MessageLookupByLibrary.simpleMessage("Выберите сервер"),
     "nurConnect": MessageLookupByLibrary.simpleMessage("Подключиться"),
     "nurConnectionMode": MessageLookupByLibrary.simpleMessage(
       "Режим подключения",
+    ),
+    "nurDeviceLimitFreeSlot": MessageLookupByLibrary.simpleMessage(
+      "Чтобы подключить это устройство, удалите старое у провайдера — в боте или в личном кабинете. Удаление подписки в другом приложении место не освобождает.",
     ),
     "nurDisconnect": MessageLookupByLibrary.simpleMessage("Отключиться"),
     "nurDisconnectToChangeMode": MessageLookupByLibrary.simpleMessage(
@@ -1365,6 +1369,12 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "nurImportInvalidConfig": MessageLookupByLibrary.simpleMessage(
       "Не удалось проверить конфигурацию подписки. Обновите её или обратитесь к провайдеру. Сохранённый профиль не изменён.",
+    ),
+    "nurImportInvalidConfigFirst": MessageLookupByLibrary.simpleMessage(
+      "Не удалось проверить конфигурацию подписки. Попробуйте ещё раз или обратитесь к провайдеру.",
+    ),
+    "nurImportMissingScheme": MessageLookupByLibrary.simpleMessage(
+      "Ссылка вставлена не полностью. Скопируйте её целиком — она начинается с https://",
     ),
     "nurImportUnsupportedProxyType": MessageLookupByLibrary.simpleMessage(
       "В подписке есть сервер с типом, который Nur Connect не поддерживает. Попросите провайдера прислать совместимую подписку.",

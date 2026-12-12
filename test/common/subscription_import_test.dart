@@ -43,6 +43,46 @@ void main() {
     }
   });
 
+  test('a web address without its https:// asks for the whole link', () {
+    for (final input in [
+      'subs.example.com/abc',
+      'subs.example.com:8443/abc',
+      'ttps://subs.example.com/abc',
+      'tps://subs.example.com/abc',
+      's://subs.example.com/abc',
+      '://subs.example.com/abc',
+    ]) {
+      expect(
+        () => subscriptionLinkFromInput(input),
+        throwsA(
+          isA<SubscriptionImportException>().having(
+            (e) => e.issue,
+            input,
+            SubscriptionImportIssue.missingScheme,
+          ),
+        ),
+      );
+    }
+    for (final input in [
+      'not-a-host/abc',
+      '192.168.1.1/abc',
+      'ftp://example.test/sub',
+      'wireguard://key@example.com:51820',
+      'https://',
+    ]) {
+      expect(
+        () => subscriptionLinkFromInput(input),
+        throwsA(
+          isA<SubscriptionImportException>().having(
+            (e) => e.issue,
+            input,
+            SubscriptionImportIssue.invalidLink,
+          ),
+        ),
+      );
+    }
+  });
+
   test('rejects empty, HTML and Xray JSON without leaking response text', () {
     for (final body in [
       '',

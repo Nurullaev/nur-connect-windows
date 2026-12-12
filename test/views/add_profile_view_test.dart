@@ -18,8 +18,15 @@ import '../helpers/test_profiles.dart';
 class _RecordingProfilesAction extends ProfilesAction {
   final singles = <String>[];
   final deviceHeaderChoices = <bool>[];
+  final explained = <SubscriptionImportIssue>[];
   Object? failure;
   Completer<Profile>? pending;
+
+  @override
+  Future<void> explainImportRefusal(
+    SubscriptionImportException error, {
+    bool sendDeviceHeaders = true,
+  }) async => explained.add(error.issue);
 
   @override
   Future<Profile> importProfileFromLink(
@@ -154,6 +161,51 @@ void main() {
     await tester.pumpAndSettle();
     expect(action.singles, [url, url]);
     expect(find.byType(AddProfileLinkDialog), findsNothing);
+  });
+
+  testWidgets('a link without its https:// asks for the whole link', (
+    tester,
+  ) async {
+    final action = _RecordingProfilesAction();
+    final container = _containerFor(tester, profilesAction: action);
+    await _openLinkDialog(tester, container);
+    await tester.enterText(find.byType(TextField), 'example.test/sub/token');
+    await tester.pump();
+    await tester.tap(find.text(currentAppLocalizations.add));
+    await tester.pumpAndSettle();
+    expect(find.text(currentAppLocalizations.nurImportMissingScheme), findsOne);
+    expect(find.byType(AddProfileLinkDialog), findsOne);
+    expect(action.singles, isEmpty);
+  });
+
+  testWidgets('a refused first import is explained like a refused update', (
+    tester,
+  ) async {
+    final action = _RecordingProfilesAction()
+      ..failure = const SubscriptionImportException(
+        SubscriptionImportIssue.deviceLimit,
+        providerHeaders: {'bot-url': 'https://t.me/example_bot'},
+      );
+    final container = _containerFor(tester, profilesAction: action);
+    await _openLinkDialog(tester, container);
+    await tester.enterText(find.byType(TextField), 'https://example.test/sub');
+    await tester.pump();
+    await tester.tap(find.text(currentAppLocalizations.add));
+    await tester.pumpAndSettle();
+    expect(action.explained, [SubscriptionImportIssue.deviceLimit]);
+    expect(find.text(currentAppLocalizations.deviceLimitReached), findsOne);
+    expect(find.byType(AddProfileLinkDialog), findsOne);
+
+    action.failure = const SubscriptionImportException(
+      SubscriptionImportIssue.invalidConfig,
+    );
+    await tester.tap(find.text(currentAppLocalizations.retry));
+    await tester.pumpAndSettle();
+    expect(action.explained, [SubscriptionImportIssue.deviceLimit]);
+    expect(
+      find.text(currentAppLocalizations.nurImportInvalidConfigFirst),
+      findsOne,
+    );
   });
 
   testWidgets('a pending import prevents duplicate submit and dismissal', (

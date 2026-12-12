@@ -308,23 +308,22 @@ extension ProfileExtension on Profile {
     Duration timeout,
     bool Function()? isCurrent,
   ) async {
-    final response = await fetch(url, timeout: timeout, headers: headers);
+    final Response<Uint8List> response;
+    try {
+      response = await fetch(url, timeout: timeout, headers: headers);
+    } on DioException catch (error, trace) {
+      // Some panels refuse a device with an HTTP error status; the refusal
+      // in its headers then wins over the bare status.
+      final failed = error.response;
+      if (error.type == DioExceptionType.badResponse && failed != null) {
+        _throwRefusal(providerHeadersOf(failed.headers.map));
+      }
+      Error.throwWithStackTrace(error, trace);
+    }
     final disposition = response.headers.value('content-disposition');
     final userinfo = response.headers.value('subscription-userinfo');
     final providerHeaders = providerHeadersOf(response.headers.map);
-    final metadata = ProviderHeaders(providerHeaders);
-    if (metadata.deviceLimitReached) {
-      throw SubscriptionImportException(
-        SubscriptionImportIssue.deviceLimit,
-        providerHeaders: providerHeaders,
-      );
-    }
-    if (metadata.deviceIdUnsupported) {
-      throw SubscriptionImportException(
-        SubscriptionImportIssue.deviceUnsupported,
-        providerHeaders: providerHeaders,
-      );
-    }
+    _throwRefusal(providerHeaders);
     final bytes = await decompressDownload(response.data ?? Uint8List(0));
     checkSubscriptionResponse(bytes);
     try {
@@ -376,6 +375,23 @@ extension ProfileExtension on Profile {
       rethrow;
     }
     return copyWith(lastUpdateDate: DateTime.now());
+  }
+}
+
+/// Throws the panel's device refusal carried in [providerHeaders], if any.
+void _throwRefusal(Map<String, String> providerHeaders) {
+  final metadata = ProviderHeaders(providerHeaders);
+  if (metadata.deviceLimitReached) {
+    throw SubscriptionImportException(
+      SubscriptionImportIssue.deviceLimit,
+      providerHeaders: providerHeaders,
+    );
+  }
+  if (metadata.deviceIdUnsupported) {
+    throw SubscriptionImportException(
+      SubscriptionImportIssue.deviceUnsupported,
+      providerHeaders: providerHeaders,
+    );
   }
 }
 

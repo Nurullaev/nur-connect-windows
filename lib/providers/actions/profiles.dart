@@ -649,6 +649,7 @@ class ProfilesAction extends _$ProfilesAction {
           title: appLocalizations.deviceLimitReached,
           message:
               headers.fullAnnouncement ?? appLocalizations.deviceLimitReached,
+          freeSlot: true,
         ),
       );
       return;
@@ -666,6 +667,16 @@ class ProfilesAction extends _$ProfilesAction {
       );
     }
   }
+
+  /// A first import from the add dialog the panel refused: the same alert as a
+  /// manual update, so the way to free a place is offered there too.
+  Future<void> explainImportRefusal(
+    SubscriptionImportException error, {
+    bool sendDeviceHeaders = true,
+  }) => _explainRefusal(
+    Profile.normal(sendDeviceHeaders: sendDeviceHeaders),
+    error,
+  );
 
   /// A manual update the panel refused: its own words when it sent them, and
   /// the way to support.
@@ -686,27 +697,44 @@ class ProfilesAction extends _$ProfilesAction {
           : profile.sendDeviceHeaders
           ? appLocalizations.deviceIdUnsupported
           : appLocalizations.deviceIdNotSent,
+      freeSlot: limit,
     );
   }
 
+  /// The panel's refusal with one way out. A full device list ([freeSlot])
+  /// leads to the provider's bot, then its cabinet, where an old device can be
+  /// removed; otherwise, and when neither is given, to support.
   Future<void> _showPanelRefusal(
     ProviderHeaders headers, {
     required String title,
     required String message,
+    bool freeSlot = false,
   }) async {
     final appLocalizations = currentAppLocalizations;
-    final supportUrl = headers.supportUrl ?? headers.botUrl;
-    final toSupport = await dialogs.showMessage(
+    final (String? url, String label) = switch ((
+      freeSlot,
+      headers.botUrl,
+      headers.accountUrl,
+    )) {
+      (true, final String bot, _) => (bot, appLocalizations.nurBot),
+      (true, null, final String account) => (
+        account,
+        appLocalizations.nurCabinet,
+      ),
+      _ => (headers.supportUrl ?? headers.botUrl, appLocalizations.support),
+    };
+    final text = freeSlot
+        ? '$message\n\n${appLocalizations.nurDeviceLimitFreeSlot}'
+        : message;
+    final open = await dialogs.showMessage(
       title: title,
-      message: TextSpan(text: message),
-      cancelable: supportUrl != null,
+      message: TextSpan(text: text),
+      cancelable: url != null,
       cancelText: appLocalizations.confirm,
-      confirmText: supportUrl != null
-          ? appLocalizations.support
-          : appLocalizations.confirm,
+      confirmText: url != null ? label : appLocalizations.confirm,
     );
-    if (toSupport == true && supportUrl != null) {
-      await dialogs.openUrl(supportUrl);
+    if (open == true && url != null) {
+      await dialogs.openUrl(url);
     }
   }
 

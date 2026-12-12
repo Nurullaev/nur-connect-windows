@@ -20,7 +20,16 @@ Future<void> addProfileByLink(BuildContext context, WidgetRef ref) async {
     context: context,
     child: AddProfileLinkDialog(
       onImport: (link) async {
-        await profilesAction.importProfileFromLink(link);
+        try {
+          await profilesAction.importProfileFromLink(link);
+        } on SubscriptionImportException catch (error) {
+          // The panel's own words and the way to free a place, as on update;
+          // the dialog keeps the link and its short line for a retry.
+          if (error.isRefusal && !error.told) {
+            unawaited(profilesAction.explainImportRefusal(error));
+          }
+          rethrow;
+        }
       },
     ),
   );
@@ -69,6 +78,7 @@ class _AddProfileLinkDialogState extends State<AddProfileLinkDialog> {
         _error = subscriptionImportErrorMessage(
           error,
           context.appLocalizations,
+          firstImport: true,
         );
       });
     }
@@ -88,6 +98,7 @@ class _AddProfileLinkDialogState extends State<AddProfileLinkDialog> {
           () => _error = subscriptionImportErrorMessage(
             error,
             context.appLocalizations,
+            firstImport: true,
           ),
         );
       }

@@ -591,14 +591,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "discardChanges": MessageLookupByLibrary.simpleMessage("変更を破棄しますか？"),
     "disclaimer": MessageLookupByLibrary.simpleMessage("免責事項"),
     "disclaimerDesc": MessageLookupByLibrary.simpleMessage(
-      "Nur Connect は Mihomo コアを基にした無料のオープンソースクライアントです。何をするか、何をしないか、どのデータを収集するかを簡潔に説明します。「同意する」を押すと、これらの条件に同意したことになります。",
+      "Nur Connect は Mihomo コアを基にした無料のオープンソースクライアントです。何をするか、何をしないか、どのデータを送信するかを簡潔に説明します。「同意する」を押すと、これらの条件に同意したものとみなされます。",
     ),
     "disclaimerLicenseContent": MessageLookupByLibrary.simpleMessage(
       "ソースコードは GPL-3.0 ライセンスで公開されています。Mihomo コアとその他のサードパーティ製コンポーネントには、それぞれのライセンスが適用されます。改変されたビルドや第三者が配布するビルドについて、作者は責任を負いません。",
     ),
     "disclaimerLicenseTitle": MessageLookupByLibrary.simpleMessage("ライセンス"),
     "disclaimerPrivacyContent": MessageLookupByLibrary.simpleMessage(
-      "不具合の調査のため、本アプリは Google Firebase を通じて技術データを収集します。クラッシュレポート、アプリとシステムのバージョン、端末のモデル、匿名化した機能の利用統計です。\n\nサブスクリプションのリンク、設定の内容、サーバー、閲覧したサイト、接続、トラフィック、ログは収集も送信もしません。端末の中にのみ残ります。",
+      "本アプリは利用統計を収集せず、クラッシュレポートも送信しません。サブスクリプションのリンク、設定の内容、サーバー、閲覧したサイト、接続、トラフィック、ログは端末内に残ります。ログのアーカイブはご自身の操作でのみ作成され、送信もご自身で行います。\n\nサブスクリプションの追加・更新時には、プロバイダーが端末数を数えられるよう、端末 ID（HWID）、モデル、システムのバージョンをプロバイダーに送信します。これはプロファイルの設定でオフにできます。アプリの更新と地理データベースは GitHub からダウンロードされます。",
     ),
     "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage("データ"),
     "disclaimerResponsibilityContent": MessageLookupByLibrary.simpleMessage(
@@ -1101,9 +1101,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "numberTip": m60,
     "nurAddSubscription": MessageLookupByLibrary.simpleMessage("サブスクリプションを追加"),
     "nurBot": MessageLookupByLibrary.simpleMessage("ボット"),
+    "nurCabinet": MessageLookupByLibrary.simpleMessage("アカウント"),
     "nurChooseServer": MessageLookupByLibrary.simpleMessage("サーバーを選択"),
     "nurConnect": MessageLookupByLibrary.simpleMessage("接続"),
     "nurConnectionMode": MessageLookupByLibrary.simpleMessage("接続モード"),
+    "nurDeviceLimitFreeSlot": MessageLookupByLibrary.simpleMessage(
+      "この端末を接続するには、プロバイダーのボットまたはアカウントで古い端末を削除してください。別のアプリでサブスクリプションを削除しても枠は空きません。",
+    ),
     "nurDisconnect": MessageLookupByLibrary.simpleMessage("切断"),
     "nurDisconnectToChangeMode": MessageLookupByLibrary.simpleMessage(
       "接続モードを変更するには切断してください。",
@@ -1119,6 +1123,12 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "nurImportInvalidConfig": MessageLookupByLibrary.simpleMessage(
       "サブスクリプションを検証できませんでした。更新するか、プロバイダーにお問い合わせください。保存済みのプロファイルはそのままです。",
+    ),
+    "nurImportInvalidConfigFirst": MessageLookupByLibrary.simpleMessage(
+      "サブスクリプションを検証できませんでした。もう一度試すか、プロバイダーにお問い合わせください。",
+    ),
+    "nurImportMissingScheme": MessageLookupByLibrary.simpleMessage(
+      "リンクが途中までしか貼り付けられていません。https:// から始まるリンク全体をコピーしてください",
     ),
     "nurImportUnsupportedProxyType": MessageLookupByLibrary.simpleMessage(
       "サブスクリプションに Nur Connect が対応していない種類のサーバーが含まれています。プロバイダーに対応するサブスクリプションを依頼してください。",
