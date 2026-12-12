@@ -28,9 +28,9 @@ Matcher _fails(UpdateErrorKind kind) =>
 void main() {
   group('selectUpdateAsset', () {
     const allAssets = [
-      'FlClashX-android-arm64-v8a.apk',
-      'FlClashX-android-armeabi-v7a.apk',
-      'FlClashX-android-universal.apk',
+      'NurConnect-M-android-arm64-v8a.apk',
+      'NurConnect-M-android-armeabi-v7a.apk',
+      'NurConnect-M-android-universal.apk',
       'NurConnect-windows-amd64-setup.exe',
       'NurConnect-windows-amd64.zip',
       'NurConnect-windows-arm64-setup.exe',
@@ -58,7 +58,7 @@ void main() {
       );
       expect(
         select(UpdateTarget(UpdateInstallKind.android, archs)),
-        'FlClashX-android-arm64-v8a.apk',
+        'NurConnect-M-android-arm64-v8a.apk',
       );
     });
 
@@ -67,7 +67,7 @@ void main() {
         select(
           UpdateTarget(UpdateInstallKind.android, androidUpdateArchs(['x86'])),
         ),
-        'FlClashX-android-universal.apk',
+        'NurConnect-M-android-universal.apk',
       );
     });
 

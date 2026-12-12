@@ -33,3 +33,11 @@ const macosCoreName = 'NurConnectCore';
 const macosProtocolScheme = 'nurconnect-mac';
 const macosPreProtocolScheme = 'nurconnect-mac-pre';
 const macosUserAgent = 'Nur-Connect-macOS';
+
+// Nur Connect M: the Android app built from this code, apart from the mobile
+// Nur Connect (com.nur.manager, Xray). Keep android/ in sync.
+const androidApplicationId = 'org.nurconnect.m';
+const androidProductName = 'Nur Connect M';
+const androidFileName = 'NurConnect-M';
+const androidProtocolScheme = 'nurconnect-m';
+const androidUserAgent = 'Nur-Connect-M';

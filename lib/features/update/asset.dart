@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:fl_clash/common/product_identity.dart';
 import 'package:path/path.dart' as p;
 
 const updateHosts = {
@@ -62,7 +63,7 @@ class UpdateTarget {
   bool get downloads => archs.isNotEmpty && assetName(archs.first) != null;
 
   String? assetName(String arch) => switch (kind) {
-    UpdateInstallKind.android => 'FlClashX-android-$arch.apk',
+    UpdateInstallKind.android => '$androidFileName-android-$arch.apk',
     UpdateInstallKind.windows => 'NurConnect-windows-$arch-setup.exe',
     UpdateInstallKind.macos => 'NurConnect-macos-universal.dmg',
     UpdateInstallKind.appImage => 'FlClashX-linux-$arch.AppImage',

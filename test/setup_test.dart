@@ -250,7 +250,7 @@ hooks:
       );
       expect(
         setup.artifactName('android', 'arm64-v8a', '.apk'),
-        'FlClashX-android-arm64-v8a.apk',
+        'NurConnect-M-android-arm64-v8a.apk',
       );
     });
 

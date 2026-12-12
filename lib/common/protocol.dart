@@ -19,6 +19,7 @@ const protocolSchemes = [
   windowsPreProtocolScheme,
   macosProtocolScheme,
   macosPreProtocolScheme,
+  androidProtocolScheme,
   ...legacyProtocolSchemes,
 ];
 

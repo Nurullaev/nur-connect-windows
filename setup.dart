@@ -322,7 +322,11 @@ List<int> utf16le(String value) => [
 /// `FlClashX-<platform>-<arch>` plus the format's extension; the release
 /// templates and the AUR package link these names.
 String artifactName(String platform, String arch, String extension) =>
-    '${platform == 'windows' || platform == 'macos' ? productFileName : _appName}-$platform-${platform == 'macos' ? 'universal' : arch}$extension';
+    '${switch (platform) {
+      'windows' || 'macos' => productFileName,
+      'android' => androidFileName,
+      _ => _appName,
+    }}-$platform-${platform == 'macos' ? 'universal' : arch}$extension';
 
 void _showHelp(ArgParser parser) {
   stderr.writeln('Usage: dart setup.dart [platform] [options]');

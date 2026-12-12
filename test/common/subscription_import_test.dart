@@ -43,6 +43,16 @@ void main() {
     }
   });
 
+  test('Nur Connect M links import like the desktop ones', () {
+    const url = 'https://example.test/sub/private';
+    final link = Uri(
+      scheme: 'nurconnect-m',
+      host: 'install-config',
+      queryParameters: {'url': url},
+    ).toString();
+    expect(subscriptionLinkFromInput(link), url);
+  });
+
   test('a web address without its https:// asks for the whole link', () {
     for (final input in [
       'subs.example.com/abc',
