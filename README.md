@@ -99,7 +99,9 @@ dart setup.dart windows --env stable --arch amd64
 
 | Документ | Содержание |
 | --- | --- |
-| [План работ](docs/windows/roadmap.md) | Сделанное и следующие этапы |
+| [План развития](docs/windows/roadmap.md) | Windows, macOS и Android · возможности, проверки и планы |
+| [История Windows](docs/windows/history.md) | Изменения по версиям |
+| [Nur Connect для macOS](docs/macos/README.md) | Установка, сборка и обновления на Mac |
 | [Идентификаторы Windows](docs/windows/identity.md) | EXE, служба, AppData, схемы импорта и User-Agent |
 | [Первая сборка](docs/windows/first-build.md) | Проверки, toolchain и ограничения |
 | [Обновления](docs/windows/updates.md) | Автопроверка, каналы и выпуск новых версий |

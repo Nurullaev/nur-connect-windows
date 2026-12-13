@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/assets/banner.svg" alt="Nur Connect · Windows · macOS · Android" width="100%"></p>
 
-<p align="center"><a href="README.md">Русский</a> · <a href="README_ZH.md">简体中文</a> · <a href="https://nurconnect.app">Website</a> · <a href="https://github.com/Nurullaev/nur-connect-windows/releases">Releases</a> · <a href="docs/windows/roadmap.md">Windows roadmap</a></p>
+<p align="center"><a href="README.md">Русский</a> · <a href="README_ZH.md">简体中文</a> · <a href="https://nurconnect.app">Website</a> · <a href="https://github.com/Nurullaev/nur-connect-windows/releases">Releases</a> · <a href="docs/windows/roadmap.md">Project roadmap (RU)</a></p>
 
 # Nur Connect for Windows, macOS and Android
 

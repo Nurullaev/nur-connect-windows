@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/assets/banner.svg" alt="Nur Connect · Windows · macOS · Android" width="100%"></p>
 
-<p align="center"><a href="README.md">Русский</a> · <a href="README_EN.md">English</a> · <a href="https://nurconnect.app">官网</a> · <a href="docs/windows/roadmap.md">Windows 路线图</a></p>
+<p align="center"><a href="README.md">Русский</a> · <a href="README_EN.md">English</a> · <a href="https://nurconnect.app">官网</a> · <a href="docs/windows/roadmap.md">项目路线图（俄语）</a></p>
 
 # Nur Connect 适用于 Windows、macOS 和 Android
 
