@@ -72,7 +72,7 @@ class DisclaimerView extends StatelessWidget {
     if (!requireConsent) {
       return CommonScaffold(title: appLocalizations.disclaimer, body: body);
     }
-    return Consumer(
+    final consent = Consumer(
       builder: (context, ref, _) {
         if (ref.watch(isMobileViewProvider)) {
           return CommonScaffold(
@@ -85,48 +85,44 @@ class DisclaimerView extends StatelessWidget {
             ),
           );
         }
-        // On a computer Escape walks Back, and leaving this page declines,
-        // which quits: only Exit or I agree decide here.
-        return Shortcuts(
-          shortcuts: const {
-            SingleActivator(LogicalKeyboardKey.escape):
-                DoNothingAndStopPropagationIntent(),
-          },
-          child: Focus(
-            autofocus: true,
-            child: Scaffold(
-              body: SafeArea(
-                child: _ConsentLayout(
-                  maxWidth: _maxContentWidth,
-                  gutter: _desktopGutter,
-                  compact: false,
-                  child: _buildBody(
-                    padding: const EdgeInsets.fromLTRB(
-                      _desktopGutter,
-                      _desktopTopPadding,
-                      _desktopGutter,
-                      32,
-                    ),
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 20),
-                        child: Text(
-                          appLocalizations.disclaimer,
-                          style: AppTextStyle.title2.of(
-                            context,
-                            emphasized: true,
-                          ),
-                        ),
-                      ),
-                      ...terms,
-                    ],
-                  ),
+        return Scaffold(
+          body: SafeArea(
+            child: _ConsentLayout(
+              maxWidth: _maxContentWidth,
+              gutter: _desktopGutter,
+              compact: false,
+              child: _buildBody(
+                padding: const EdgeInsets.fromLTRB(
+                  _desktopGutter,
+                  _desktopTopPadding,
+                  _desktopGutter,
+                  32,
                 ),
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 20),
+                    child: Text(
+                      appLocalizations.disclaimer,
+                      style: AppTextStyle.title2.of(context, emphasized: true),
+                    ),
+                  ),
+                  ...terms,
+                ],
               ),
             ),
           ),
         );
       },
+    );
+    if (!system.isDesktop) return consent;
+    // On a computer Escape walks Back, and leaving this page declines, which
+    // quits: in either layout only Exit or I agree decide here.
+    return Shortcuts(
+      shortcuts: const {
+        SingleActivator(LogicalKeyboardKey.escape):
+            DoNothingAndStopPropagationIntent(),
+      },
+      child: Focus(autofocus: true, child: consent),
     );
   }
 

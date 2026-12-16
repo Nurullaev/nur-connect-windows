@@ -378,58 +378,59 @@ void main() {
     },
   );
 
-  testWidgets(
-    'Escape on desktop neither declines the disclaimer nor quits the app',
-    (tester) async {
-      tester.view.physicalSize = const Size(1000, 800);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
-      globalState.container = container;
-      container
-          .read(viewSizeProvider.notifier)
-          .update((_) => const Size(1000, 800));
-      var backs = 0;
-      // As the app maps it: Escape walks Back on the root navigator.
-      await tester.pumpWidget(
-        Shortcuts(
-          shortcuts: const {
-            SingleActivator(LogicalKeyboardKey.escape): _BackIntent(),
-          },
-          child: Actions(
-            actions: {
-              _BackIntent: CallbackAction<_BackIntent>(
-                onInvoke: (_) {
-                  backs++;
-                  return rootNavigatorKey.currentState?.maybePop();
-                },
-              ),
+  for (final size in const [Size(1000, 800), Size(400, 800)]) {
+    testWidgets(
+      'Escape on desktop neither declines the disclaimer nor quits the app '
+      '(${size.width.toInt()} wide)',
+      (tester) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final container = ProviderContainer();
+        addTearDown(container.dispose);
+        globalState.container = container;
+        container.read(viewSizeProvider.notifier).update((_) => size);
+        var backs = 0;
+        // As the app maps it: Escape walks Back on the root navigator.
+        await tester.pumpWidget(
+          Shortcuts(
+            shortcuts: const {
+              SingleActivator(LogicalKeyboardKey.escape): _BackIntent(),
             },
-            child: UncontrolledProviderScope(
-              container: container,
-              child: const TestApp(child: Scaffold(body: SizedBox.shrink())),
+            child: Actions(
+              actions: {
+                _BackIntent: CallbackAction<_BackIntent>(
+                  onInvoke: (_) {
+                    backs++;
+                    return rootNavigatorKey.currentState?.maybePop();
+                  },
+                ),
+              },
+              child: UncontrolledProviderScope(
+                container: container,
+                child: const TestApp(child: Scaffold(body: SizedBox.shrink())),
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pump();
+        );
+        await tester.pump();
 
-      var settled = false;
-      final agreed = requestDisclaimerConsent();
-      unawaited(agreed.then((_) => settled = true));
-      await tester.pumpAndSettle();
-      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-      await tester.pumpAndSettle();
+        var settled = false;
+        final agreed = requestDisclaimerConsent();
+        unawaited(agreed.then((_) => settled = true));
+        await tester.pumpAndSettle();
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
 
-      expect(backs, 0);
-      expect(settled, isFalse);
-      expect(find.byType(DisclaimerView), findsOneWidget);
-      await _agree(tester);
-      expect(await agreed, isTrue);
-    },
-  );
+        expect(backs, 0);
+        expect(settled, isFalse);
+        expect(find.byType(DisclaimerView), findsOneWidget);
+        await _agree(tester);
+        expect(await agreed, isTrue);
+      },
+    );
+  }
 
   testWidgets('disclaimer agree is unlocked before the terms are scrolled', (
     tester,
