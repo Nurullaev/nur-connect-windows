@@ -5,6 +5,7 @@ import 'package:fl_clash/common/app_localizations.dart';
 import 'package:fl_clash/common/app_ports.dart';
 import 'package:fl_clash/common/constant.dart';
 import 'package:fl_clash/common/l10n_labels.dart';
+import 'package:fl_clash/common/nur_connect_servers.dart';
 import 'package:fl_clash/common/tray.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/l10n/l10n.dart';
@@ -86,6 +87,38 @@ Map<Object?, Object?> _item(MethodCall? call, String label) {
 List<String> _labels(MethodCall? call) {
   return _items(call).map((item) => item['label']).whereType<String>().toList();
 }
+
+Map<Object?, Object?> _submenu(MethodCall? call, String label) => _items(
+  call,
+).firstWhere((item) => item['type'] == 'submenu' && item['label'] == label);
+
+List<Map<Object?, Object?>> _children(Map<Object?, Object?> submenu) =>
+    (submenu['items'] as List).cast<Map<Object?, Object?>>();
+
+const _vpn = Group(
+  name: 'VPN',
+  type: GroupType.Selector,
+  now: 'Auto EU',
+  all: [
+    Proxy(name: 'Auto EU', type: 'URLTest'),
+    Proxy(name: 'Bypass LTE', type: 'URLTest'),
+    Proxy(name: 'Netherlands', type: 'vless'),
+    Proxy(name: 'Poland', type: 'Selector'),
+  ],
+);
+
+NurTrayServers _servers({List<Group> others = const []}) => (
+  group: _vpn,
+  automatic: const [
+    Proxy(name: 'Auto EU', type: 'URLTest'),
+    Proxy(name: 'Bypass LTE', type: 'URLTest'),
+  ],
+  servers: const [
+    Proxy(name: 'Netherlands', type: 'vless'),
+    Proxy(name: 'Poland', type: 'Selector'),
+  ],
+  others: others,
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -229,14 +262,26 @@ void main() {
     });
   });
 
-  test('offers every outbound mode as a menu entry', () async {
+  test('offers every outbound mode in one routing submenu', () async {
     await update(_trayState(mode: Mode.global));
 
-    final checkedModes = _items(showCall())
-        .where((item) => item['checked'] == true)
-        .map((item) => item['label'])
-        .toList();
-    expect(checkedModes, contains(Intl.message(Mode.global.name)));
+    final routing = _submenu(
+      showCall(),
+      currentAppLocalizations.trayRoutingMode,
+    );
+    expect(routing['detail'], Mode.global.label);
+    final modes = _children(routing);
+    expect(modes.map((item) => item['label']), [
+      currentAppLocalizations.trayModeRule,
+      Mode.global.label,
+      Mode.direct.label,
+    ]);
+    expect(
+      modes.where((item) => item['checked'] == true).map((i) => i['label']),
+      [Mode.global.label],
+    );
+    // The modes no longer crowd the top level.
+    expect(_labels(showCall()), isNot(contains(Mode.global.label)));
   });
 
   test('drops the mode choice when the panel forbids global mode', () async {
@@ -246,6 +291,7 @@ void main() {
     for (final mode in Mode.values) {
       expect(labels, isNot(contains(Intl.message(mode.name))));
     }
+    expect(labels, isNot(contains(currentAppLocalizations.trayRoutingMode)));
   });
 
   test('sends icon, tooltip and menu in a single show call', () async {
@@ -305,47 +351,82 @@ void main() {
     expect(first.first, 1024);
   });
 
-  test('group submenus carry their proxies as nested items', () async {
-    await update(
-      _trayState(
-        groups: [
-          const Group(
-            name: 'Proxy',
-            type: GroupType.Selector,
-            all: [Proxy(name: 'A', type: 'Direct')],
-          ),
-        ],
-      ),
+  test('one server menu lists automatic choices, a separator, then the '
+      'servers, and names the pick beside it', () async {
+    container.dispose();
+    container = ProviderContainer(
+      overrides: [
+        trayServersProvider.overrideWithValue(_servers()),
+        selectedProxyNameProvider('VPN').overrideWithValue('Poland'),
+      ],
     );
+    await update(_trayState(groups: [_vpn]));
 
-    final submenu = _items(
-      showCall(),
-    ).firstWhere((item) => item['type'] == 'submenu');
-    expect(submenu['label'], 'Proxy');
-    final children = (submenu['items'] as List).cast<Map<Object?, Object?>>();
-    expect(children.map((item) => item['label']), contains('A'));
+    final labels = _labels(showCall());
+    // No technical group reaches the top level.
+    expect(labels, isNot(contains('VPN')));
+    expect(labels, isNot(contains('Auto EU')));
+    final menu = _submenu(showCall(), currentAppLocalizations.trayServer);
+    expect(menu['detail'], 'Poland');
+    expect(menu['enabled'], isTrue);
+    final children = _children(menu);
+    expect(children.map((item) => item['type'] ?? item['label']).toList(), [
+      'checkbox',
+      'checkbox',
+      'separator',
+      'checkbox',
+      'checkbox',
+    ]);
+    expect(children.map((item) => item['label']).whereType<String>().toList(), [
+      'Auto EU',
+      'Bypass LTE',
+      'Netherlands',
+      'Poland',
+    ]);
+    expect(
+      children.where((item) => item['checked'] == true).map((i) => i['label']),
+      ['Poland'],
+    );
+  });
+
+  test('direct routing leaves the server menu disabled', () async {
+    container.dispose();
+    container = ProviderContainer(
+      overrides: [trayServersProvider.overrideWithValue(_servers())],
+    );
+    await update(_trayState(mode: Mode.direct, groups: [_vpn]));
+
+    expect(
+      _submenu(showCall(), currentAppLocalizations.trayServer)['enabled'],
+      isFalse,
+    );
   });
 
   test('a group of thousands lists the first hundred and offers the rest '
       'in the app', () async {
-    await update(
-      _trayState(
-        groups: [
-          Group(
-            name: 'Big',
-            type: GroupType.Selector,
-            all: [
-              for (var i = 0; i < 2000; i++) Proxy(name: 'P$i', type: 'Direct'),
-            ],
-          ),
-        ],
-      ),
+    final big = Group(
+      name: 'Big',
+      type: GroupType.Selector,
+      all: [for (var i = 0; i < 2000; i++) Proxy(name: 'P$i', type: 'Direct')],
     );
+    container.dispose();
+    container = ProviderContainer(
+      overrides: [
+        trayServersProvider.overrideWithValue(_servers(others: [big])),
+      ],
+    );
+    await update(_trayState(groups: [_vpn, big]));
 
-    final submenu = _items(
-      showCall(),
-    ).firstWhere((item) => item['type'] == 'submenu');
-    final children = (submenu['items'] as List).cast<Map<Object?, Object?>>();
+    // A group the main list does not cover stays reachable below the servers.
+    final menu = _children(
+      _submenu(showCall(), currentAppLocalizations.trayServer),
+    );
+    expect(
+      menu.map((item) => item['label']),
+      contains(currentAppLocalizations.trayOtherGroups),
+    );
+    final submenu = menu.firstWhere((item) => item['label'] == 'Big');
+    final children = _children(submenu);
     final proxies = children.where((item) => item['type'] == 'checkbox');
     expect(proxies, hasLength(trayProxyLimit));
     expect(children.last['label'], 'More (1900)…');
@@ -384,49 +465,47 @@ void main() {
     final l10n = currentAppLocalizations;
     final call = showCall();
     expect(_item(call, l10n.show)['detail'], '⌃⇧V');
-    expect(_item(call, Mode.global.label)['detail'], '⌃⇧G');
+    final modes = _children(_submenu(call, l10n.trayRoutingMode));
+    Map<Object?, Object?> mode(String label) =>
+        modes.firstWhere((item) => item['label'] == label);
+    expect(mode(Mode.global.label)['detail'], '⌃⇧G');
     expect(_item(call, l10n.tun)['detail'], '⌃⇧T');
     expect(_item(call, l10n.exit), isNot(contains('detail')));
-    expect(_item(call, Mode.rule.label), isNot(contains('detail')));
+    expect(mode(l10n.trayModeRule), isNot(contains('detail')));
   });
 
-  test(
-    'group submenus show the delay of the selection and of each proxy',
-    () async {
-      container.dispose();
-      container = ProviderContainer(
-        overrides: [
-          selectedProxyNameProvider('Proxy').overrideWithValue('A'),
-          trayDelaysProvider.overrideWithValue({
-            'Proxy': {'A': 120, 'B': -1, 'C': -2},
-          }),
-        ],
-      );
-      const group = Group(
-        name: 'Proxy',
-        type: GroupType.Selector,
-        all: [
-          Proxy(name: 'A', type: 'Direct'),
-          Proxy(name: 'B', type: 'Direct'),
-          Proxy(name: 'C', type: 'Direct'),
-          Proxy(name: 'D', type: 'Direct'),
-        ],
-      );
-      await update(_trayState(groups: [group]));
+  test('the server menu shows each delay in ms', () async {
+    container.dispose();
+    container = ProviderContainer(
+      overrides: [
+        trayServersProvider.overrideWithValue(_servers()),
+        selectedProxyNameProvider('VPN').overrideWithValue('Auto EU'),
+        trayDelaysProvider.overrideWithValue({
+          'VPN': {'Auto EU': 55, 'Bypass LTE': -1, 'Netherlands': -2},
+        }),
+      ],
+    );
+    await update(_trayState(groups: [_vpn]));
 
-      final submenu = _item(showCall(), 'Proxy');
-      expect(submenu['detail'], '120');
-      final children = (submenu['items'] as List).cast<Map<Object?, Object?>>();
-      expect(children.map((item) => item['detail']), [
-        '120',
-        currentAppLocalizations.timeout,
-        currentAppLocalizations.delayFailed,
-        null,
-      ]);
-    },
-  );
+    final menu = _submenu(showCall(), currentAppLocalizations.trayServer);
+    expect(menu['detail'], 'Auto EU');
+    final children = _children(
+      menu,
+    ).where((item) => item['type'] != 'separator');
+    expect(children.map((item) => item['detail']), [
+      currentAppLocalizations.trayDelayMs(55),
+      currentAppLocalizations.timeout,
+      currentAppLocalizations.delayFailed,
+      null,
+    ]);
+    expect(currentAppLocalizations.trayDelayMs(55), '55 ms');
+  });
 
   test('a delay test entry follows the groups', () async {
+    container.dispose();
+    container = ProviderContainer(
+      overrides: [trayServersProvider.overrideWithValue(_servers())],
+    );
     await update(
       _trayState(
         groups: [_proxyGroup],
@@ -440,7 +519,9 @@ void main() {
     );
 
     final items = _items(showCall());
-    final index = items.indexWhere((item) => item['type'] == 'submenu');
+    final index = items.indexWhere(
+      (item) => item['label'] == currentAppLocalizations.trayServer,
+    );
     expect(items[index + 1]['label'], HotAction.delayTest.label);
     expect(items[index + 1]['detail'], '⌃⇧D');
   });

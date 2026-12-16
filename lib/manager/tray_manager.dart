@@ -41,6 +41,12 @@ class _TrayManagerState extends ConsumerState<TrayManager> {
       }
     });
     if (system.isMacOS) {
+      // The server menu follows the group the app's server list shows.
+      ref.listenManual(trayServersProvider, (prev, next) {
+        if (prev != next) {
+          _requestUpdate();
+        }
+      });
       ref.listenManual(trayDelaysProvider, (prev, next) {
         if (!const DeepCollectionEquality().equals(prev, next)) {
           _requestUpdate();

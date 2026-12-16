@@ -9016,6 +9016,46 @@ class AppLocalizations {
     return Intl.message('Proxy only', name: 'nurProxyOnly', desc: '', args: []);
   }
 
+  /// `Routing mode`
+  String get trayRoutingMode {
+    return Intl.message(
+      'Routing mode',
+      name: 'trayRoutingMode',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Server`
+  String get trayServer {
+    return Intl.message('Server', name: 'trayServer', desc: '', args: []);
+  }
+
+  /// `Other groups`
+  String get trayOtherGroups {
+    return Intl.message(
+      'Other groups',
+      name: 'trayOtherGroups',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `By rules`
+  String get trayModeRule {
+    return Intl.message('By rules', name: 'trayModeRule', desc: '', args: []);
+  }
+
+  /// `{delay} ms`
+  String trayDelayMs(Object delay) {
+    return Intl.message(
+      '$delay ms',
+      name: 'trayDelayMs',
+      desc: '',
+      args: [delay],
+    );
+  }
+
   /// `Only apps set to use the proxy 127.0.0.1:{port} go through Nur Connect. Turn on VPN or the system proxy for all traffic.`
   String nurProxyOnlyHint(Object port) {
     return Intl.message(

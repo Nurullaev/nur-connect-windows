@@ -40,7 +40,7 @@ final class CommonActionProvider extends $NotifierProvider<CommonAction, void> {
   }
 }
 
-String _$commonActionHash() => r'8a370a6e745d8298440527f7026182e8691ad2a4';
+String _$commonActionHash() => r'535a491fb906191a97408179ebfcc078993be620';
 
 abstract class _$CommonAction extends $Notifier<void> {
   void build();
@@ -93,7 +93,7 @@ final class ManagedSettingsActionProvider
 }
 
 String _$managedSettingsActionHash() =>
-    r'b56fae821bf4a5bd59a14940f1ce7c37c4c562f6';
+    r'2e94fa4b7e995b925badf931b259b4bac64fca04';
 
 abstract class _$ManagedSettingsAction extends $Notifier<void> {
   void build();
@@ -215,7 +215,7 @@ final class ProfileSettingsActionProvider
 }
 
 String _$profileSettingsActionHash() =>
-    r'40b94638cb68d399eb5c1cdc48b7d55e5b82fdaf';
+    r'963e26e4181eae745771b9d8fe382be4979d9f59';
 
 /// The current subscription's or file's config keys become the app's
 /// settings on every update and switch (see [syncProfileSettings]); a custom
@@ -270,7 +270,7 @@ final class SetupActionProvider extends $NotifierProvider<SetupAction, void> {
   }
 }
 
-String _$setupActionHash() => r'13b14293825e57a3206c7c341802310bf7169851';
+String _$setupActionHash() => r'921a196c54e52514bc9c66abafc3347d0d4ed3fc';
 
 abstract class _$SetupAction extends $Notifier<void> {
   void build();
@@ -372,7 +372,7 @@ final class CoreActionProvider extends $NotifierProvider<CoreAction, void> {
   }
 }
 
-String _$coreActionHash() => r'28cfd6dac2cd330d62b056a555502f47197af89a';
+String _$coreActionHash() => r'3a739cd171865423c5bbbe4de2bdda4764492367';
 
 abstract class _$CoreAction extends $Notifier<void> {
   void build();
@@ -577,7 +577,7 @@ final class ProxiesActionProvider
   }
 }
 
-String _$proxiesActionHash() => r'992cf3a2500aed2d66426865c6d7ff49b5996506';
+String _$proxiesActionHash() => r'1f8604abe8b01bf4684445236445515a74876427';
 
 abstract class _$ProxiesAction extends $Notifier<void> {
   void build();
@@ -629,7 +629,7 @@ final class ProfilesActionProvider
   }
 }
 
-String _$profilesActionHash() => r'85c3ef728737d35cea0282ec3335dbcc3c438f06';
+String _$profilesActionHash() => r'83f44e7449ba5ede914de8acc603461efdd90db2';
 
 abstract class _$ProfilesAction extends $Notifier<void> {
   void build();

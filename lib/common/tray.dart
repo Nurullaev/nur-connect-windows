@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart' show VoidCallback, visibleForTesting;
 import 'package:tray/tray.dart';
 
 import 'app_localizations.dart';
+import 'nur_connect_servers.dart';
 import 'l10n_labels.dart';
 import 'app_ports.dart';
 import 'constant.dart';
@@ -156,6 +157,15 @@ class AppTray implements TrayPort {
       },
     );
 
+    if (isMacOS) {
+      return _buildMacMenu(
+        trayState: trayState,
+        read: read,
+        showItem: showItem,
+        restartItem: restartItem,
+        exitItem: exitItem,
+      );
+    }
     return [
       showItem,
       TrayMenuCheckbox(
@@ -222,6 +232,181 @@ class AppTray implements TrayPort {
       restartItem,
       exitItem,
     ];
+  }
+
+  /// The menu bar keeps to what a user reaches for: routing and the server
+  /// in one submenu each, the server list matching the app's own.
+  List<TrayMenuItem> _buildMacMenu({
+    required TrayState trayState,
+    required ProviderReader read,
+    required TrayMenuItem showItem,
+    required TrayMenuItem restartItem,
+    required TrayMenuItem exitItem,
+  }) {
+    final commonAction = read(commonActionProvider.notifier);
+    final systemAction = read(systemActionProvider.notifier);
+    final setupAction = read(setupActionProvider.notifier);
+    final proxiesAction = read(proxiesActionProvider.notifier);
+    final l10n = currentAppLocalizations;
+    String? shortcut(HotAction action) => _shortcut(trayState, action);
+    final servers = read(trayServersProvider);
+    final delays = read(trayDelaysProvider);
+    return [
+      showItem,
+      TrayMenuCheckbox(
+        label: trayState.isStart ? l10n.stop : l10n.start,
+        checked: false,
+        detail: shortcut(HotAction.start),
+        onSelected: commonAction.toggleRunning,
+      ),
+      const TrayMenuSeparator(),
+      TrayMenuCheckbox(
+        label: l10n.menuBarMode,
+        checked: trayState.menuBarMode,
+        onSelected: () => read(appSettingProvider.notifier).update(
+          (state) => state.copyWith(menuBarMode: !trayState.menuBarMode),
+        ),
+      ),
+      TrayMenuCheckbox(
+        label: l10n.speedStatistics,
+        checked: trayState.showTrayTitle,
+        onSelected: commonAction.updateSpeedStatistics,
+      ),
+      TrayMenuCheckbox(
+        label: l10n.monochromeIcon,
+        checked: trayState.monochromeTrayIcon,
+        onSelected: commonAction.updateMonochromeTrayIcon,
+      ),
+      const TrayMenuSeparator(),
+      if (trayState.globalModeAllowed)
+        TrayMenuSubmenu(
+          label: l10n.trayRoutingMode,
+          detail: _modeLabel(trayState.mode),
+          items: [
+            for (final mode in Mode.values)
+              TrayMenuCheckbox(
+                label: _modeLabel(mode),
+                checked: mode == trayState.mode,
+                detail: shortcut(switch (mode) {
+                  Mode.rule => HotAction.ruleMode,
+                  Mode.global => HotAction.globalMode,
+                  Mode.direct => HotAction.directMode,
+                }),
+                onSelected: () {
+                  unawaited(setupAction.pickMode(mode, ask: false));
+                },
+              ),
+          ],
+        ),
+      if (servers != null)
+        _buildServerMenu(
+          servers,
+          trayState: trayState,
+          read: read,
+          delays: delays,
+          onSelected: (groupName, proxyName) {
+            proxiesAction.changeProxy(
+              groupName: groupName,
+              proxyName: proxyName,
+            );
+          },
+        ),
+      if (trayState.groups.isNotEmpty)
+        TrayMenuAction(
+          label: HotAction.delayTest.label,
+          detail: shortcut(HotAction.delayTest),
+          onSelected: () {
+            proxiesAction.delayTestGroups(trayState.groups);
+          },
+        ),
+      const TrayMenuSeparator(),
+      if (trayState.isStart && !trayState.onlyTun) ...[
+        TrayMenuCheckbox(
+          label: l10n.tun,
+          checked: trayState.tunEnable,
+          detail: shortcut(HotAction.tun),
+          onSelected: systemAction.updateTun,
+        ),
+        TrayMenuCheckbox(
+          label: l10n.systemProxy,
+          checked: trayState.systemProxy,
+          detail: shortcut(HotAction.proxy),
+          onSelected: systemAction.updateSystemProxy,
+        ),
+        const TrayMenuSeparator(),
+      ],
+      restartItem,
+      exitItem,
+    ];
+  }
+
+  String _modeLabel(Mode mode) =>
+      mode == Mode.rule ? currentAppLocalizations.trayModeRule : mode.label;
+
+  TrayMenuSubmenu _buildServerMenu(
+    NurTrayServers servers, {
+    required TrayState trayState,
+    required ProviderReader read,
+    required Map<String, Map<String, int>> delays,
+    required void Function(String groupName, String proxyName) onSelected,
+  }) {
+    final group = servers.group;
+    final selected = read(selectedProxyNameProvider(group.name));
+    final groupDelays = delays[group.name] ?? const {};
+    TrayMenuCheckbox entry(Proxy proxy) => TrayMenuCheckbox(
+      label: proxy.name,
+      checked: proxy.name == selected,
+      detail: _msText(groupDelays[proxy.name]),
+      onSelected: () => onSelected(group.name, proxy.name),
+    );
+    return TrayMenuSubmenu(
+      label: currentAppLocalizations.trayServer,
+      detail: selected == null ? null : _shortened(selected),
+      // Direct routing passes no traffic through a server to pick.
+      enabled: trayState.mode != Mode.direct,
+      items: [
+        for (final proxy in servers.automatic) entry(proxy),
+        if (servers.automatic.isNotEmpty && servers.servers.isNotEmpty)
+          const TrayMenuSeparator(),
+        for (final proxy in servers.servers) entry(proxy),
+        if (servers.others.isNotEmpty) ...[
+          const TrayMenuSeparator(),
+          TrayMenuAction(
+            label: currentAppLocalizations.trayOtherGroups,
+            enabled: false,
+          ),
+          for (final other in servers.others)
+            _buildGroupSubmenu(
+              other,
+              selectedName: read(selectedProxyNameProvider(other.name)),
+              delays: delays[other.name] ?? const {},
+              onSelected: (proxyName) => onSelected(other.name, proxyName),
+              onMore: () {
+                read(
+                  proxiesActionProvider.notifier,
+                ).updateCurrentGroupName(other.name);
+                read(
+                  currentPageLabelProvider.notifier,
+                ).toPage(PageLabel.proxies);
+                window?.show();
+              },
+            ),
+        ],
+      ],
+    );
+  }
+
+  /// Long server names would widen the whole menu bar menu.
+  static String _shortened(String name, [int max = 28]) =>
+      name.length <= max ? name : '${name.substring(0, max - 1)}…';
+
+  String? _msText(int? delay) {
+    if (delay == null) {
+      return null;
+    }
+    return delay > 0
+        ? currentAppLocalizations.trayDelayMs(delay)
+        : delayFailureText(delay, currentAppLocalizations);
   }
 
   String? _shortcut(TrayState trayState, HotAction action) {
@@ -294,13 +479,17 @@ class AppTray implements TrayPort {
     final hidden = group.all.length - shown.length;
     return TrayMenuSubmenu(
       label: group.name,
-      detail: _delayText(delays[selectedName]),
+      detail: isMacOS
+          ? _msText(delays[selectedName])
+          : _delayText(delays[selectedName]),
       items: [
         for (final proxy in shown)
           TrayMenuCheckbox(
             label: proxy.name,
             checked: selectedName == proxy.name,
-            detail: _delayText(delays[proxy.name]),
+            detail: isMacOS
+                ? _msText(delays[proxy.name])
+                : _delayText(delays[proxy.name]),
             onSelected: () {
               onSelected(proxy.name);
             },

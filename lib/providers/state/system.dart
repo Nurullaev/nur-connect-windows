@@ -98,6 +98,34 @@ TrayState trayState(Ref ref) {
   );
 }
 
+/// The menu bar's server menu, from the same list the app's home shows.
+@riverpod
+NurTrayServers? trayServers(Ref ref) {
+  final profile = ref.watch(currentProfileProvider);
+  final mode = ref.watch(patchClashConfigProvider.select((s) => s.mode));
+  var groups = nurConnectServerGroups(
+    ref.watch(visibleGroupsStateProvider).value,
+    mode,
+  );
+  if (ref.watch(oneGroupProvider)) {
+    final server = groups.panelServerGroup(profile?.headers.serverGroup);
+    groups = server == null ? [] : [server];
+  }
+  final sorted = computeSort(
+    groups: groups,
+    sortType: ref.watch(proxiesStyleSettingProvider.select((s) => s.sortType)),
+    delayMap: ref.watch(delayDataSourceProvider),
+    selectedMap: ref.watch(selectedMapProvider),
+    defaultTestUrl: ref.watch(realTestUrlProvider(null)),
+  );
+  return nurTrayServers(
+    sorted: sorted,
+    all: ref.watch(groupsProvider),
+    currentGroupName: profile?.currentGroupName,
+    serverGroup: profile?.headers.serverGroup,
+  );
+}
+
 Map<HotAction, HotKeyAction> _trayHotKeys(Ref ref) {
   final failures = ref.watch(hotKeyFailuresProvider);
   return {
@@ -123,7 +151,14 @@ Map<String, Map<String, int>> trayDelays(Ref ref) {
     appSettingProvider.select((state) => state.testUrl),
   );
   final delays = <String, Map<String, int>>{};
-  for (final group in groups) {
+  // The server menu's group, kept apart from the current groups by a panel's
+  // one-group view, still needs its delays.
+  final servers = ref.watch(trayServersProvider);
+  final names = {for (final group in groups) group.name};
+  for (final group in [
+    ...groups,
+    if (servers != null && !names.contains(servers.group.name)) servers.group,
+  ]) {
     final testUrl = group.testUrl.takeFirstValid([defaultTestUrl]);
     final selected = allGroups
         .getGroup(group.name)

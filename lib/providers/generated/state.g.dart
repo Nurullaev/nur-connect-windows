@@ -189,6 +189,53 @@ final class TrayStateProvider
 
 String _$trayStateHash() => r'79ed1190ae8d142053732722b4c93ea494f3d504';
 
+/// The menu bar's server menu, from the same list the app's home shows.
+
+@ProviderFor(trayServers)
+final trayServersProvider = TrayServersProvider._();
+
+/// The menu bar's server menu, from the same list the app's home shows.
+
+final class TrayServersProvider
+    extends
+        $FunctionalProvider<NurTrayServers?, NurTrayServers?, NurTrayServers?>
+    with $Provider<NurTrayServers?> {
+  /// The menu bar's server menu, from the same list the app's home shows.
+  TrayServersProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'trayServersProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$trayServersHash();
+
+  @$internal
+  @override
+  $ProviderElement<NurTrayServers?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  NurTrayServers? create(Ref ref) {
+    return trayServers(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(NurTrayServers? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<NurTrayServers?>(value),
+    );
+  }
+}
+
+String _$trayServersHash() => r'355a8232e1830fba5f14d793ead8c54d20bd97cb';
+
 /// Measured delays of the proxies the tray lists, by group and then proxy
 /// name. Resolved like a proxy card, so a nested group shows its selection.
 
@@ -244,7 +291,7 @@ final class TrayDelaysProvider
   }
 }
 
-String _$trayDelaysHash() => r'7c9adee59f0939e8462a825522e400fb6b53339e';
+String _$trayDelaysHash() => r'de3275829730d72135685bf9cae08c42ccb30728';
 
 @ProviderFor(trayTitleState)
 final trayTitleStateProvider = TrayTitleStateProvider._();

@@ -231,13 +231,15 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m95(transport) => "${transport} 요청 헤더";
 
-  static String m96(label) => "${label}은(는) URL이어야 합니다";
+  static String m96(delay) => "${delay} ms";
 
-  static String m97(appName) => "${appName}의 VPN 연결을 허용하지 않았습니다";
+  static String m97(label) => "${label}은(는) URL이어야 합니다";
 
-  static String m98(count) => "${Intl.plural(count, other: '${count}년 전')}";
+  static String m98(appName) => "${appName}의 VPN 연결을 허용하지 않았습니다";
 
   static String m99(count) => "${Intl.plural(count, other: '${count}년 전')}";
+
+  static String m100(count) => "${Intl.plural(count, other: '${count}년 전')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -1786,6 +1788,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "trafficUsage": MessageLookupByLibrary.simpleMessage("트래픽 사용량"),
     "transport": MessageLookupByLibrary.simpleMessage("전송"),
     "transportHeaders": m95,
+    "trayDelayMs": m96,
+    "trayModeRule": MessageLookupByLibrary.simpleMessage("규칙"),
+    "trayOtherGroups": MessageLookupByLibrary.simpleMessage("기타 그룹"),
+    "trayRoutingMode": MessageLookupByLibrary.simpleMessage("라우팅 모드"),
+    "trayServer": MessageLookupByLibrary.simpleMessage("서버"),
     "tun": MessageLookupByLibrary.simpleMessage("TUN"),
     "tunAuthorizationFailed": MessageLookupByLibrary.simpleMessage(
       "TUN 권한을 얻지 못해 끄기로 되돌렸습니다.",
@@ -1882,7 +1889,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "upload": MessageLookupByLibrary.simpleMessage("업로드"),
     "uploadBandwidth": MessageLookupByLibrary.simpleMessage("업로드 대역폭"),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
-    "urlTip": m96,
+    "urlTip": m97,
     "useHosts": MessageLookupByLibrary.simpleMessage("hosts 사용"),
     "useSystemHosts": MessageLookupByLibrary.simpleMessage("시스템 hosts 사용"),
     "usedTraffic": MessageLookupByLibrary.simpleMessage("사용한 트래픽"),
@@ -1907,7 +1914,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "vpnEnableDesc": MessageLookupByLibrary.simpleMessage(
       "VPN은 VpnService를 통해 모든 시스템 트래픽을 자동으로 라우팅합니다.",
     ),
-    "vpnPermissionNotGranted": m97,
+    "vpnPermissionNotGranted": m98,
     "vpnRestrictedByAdministrator": MessageLookupByLibrary.simpleMessage(
       "이 기기에서는 관리자가 VPN을 제한했습니다",
     ),
@@ -1918,8 +1925,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "writeToSystemDesc": MessageLookupByLibrary.simpleMessage(
       "시스템에 기록하면 시스템 시계도 설정합니다. Android에서는 무시됩니다.",
     ),
-    "yearsAgo": m98,
-    "yearsAgoShort": m99,
+    "yearsAgo": m99,
+    "yearsAgoShort": m100,
     "yes": MessageLookupByLibrary.simpleMessage("예"),
     "zhCN": MessageLookupByLibrary.simpleMessage("중국어 간체"),
   };

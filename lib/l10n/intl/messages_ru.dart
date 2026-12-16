@@ -261,15 +261,17 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m95(transport) => "Заголовки ${transport}";
 
-  static String m96(label) => "Значение «${label}» должно быть URL";
+  static String m96(delay) => "${delay} мс";
 
-  static String m97(appName) =>
+  static String m97(label) => "Значение «${label}» должно быть URL";
+
+  static String m98(appName) =>
       "Вы не дали ${appName} разрешение на подключение VPN";
 
-  static String m98(count) =>
+  static String m99(count) =>
       "${Intl.plural(count, one: '${count} год назад', few: '${count} года назад', many: '${count} лет назад', other: '${count} года назад')}";
 
-  static String m99(count) =>
+  static String m100(count) =>
       "${Intl.plural(count, one: '${count} г. назад', few: '${count} г. назад', many: '${count} лет назад', other: '${count} г. назад')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -2219,6 +2221,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "trafficUsage": MessageLookupByLibrary.simpleMessage("Статистика трафика"),
     "transport": MessageLookupByLibrary.simpleMessage("Транспорт"),
     "transportHeaders": m95,
+    "trayDelayMs": m96,
+    "trayModeRule": MessageLookupByLibrary.simpleMessage("По правилам"),
+    "trayOtherGroups": MessageLookupByLibrary.simpleMessage("Другие группы"),
+    "trayRoutingMode": MessageLookupByLibrary.simpleMessage(
+      "Режим маршрутизации",
+    ),
+    "trayServer": MessageLookupByLibrary.simpleMessage("Выбор сервера"),
     "tun": MessageLookupByLibrary.simpleMessage("TUN"),
     "tunAuthorizationFailed": MessageLookupByLibrary.simpleMessage(
       "Не удалось получить права для TUN, поэтому он выключен.",
@@ -2329,7 +2338,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "upload": MessageLookupByLibrary.simpleMessage("Отдача"),
     "uploadBandwidth": MessageLookupByLibrary.simpleMessage("Скорость отдачи"),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
-    "urlTip": m96,
+    "urlTip": m97,
     "useHosts": MessageLookupByLibrary.simpleMessage("Использовать hosts"),
     "useSystemHosts": MessageLookupByLibrary.simpleMessage(
       "Использовать системный hosts",
@@ -2358,7 +2367,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "vpnEnableDesc": MessageLookupByLibrary.simpleMessage(
       "VPN автоматически направляет весь системный трафик через VpnService.",
     ),
-    "vpnPermissionNotGranted": m97,
+    "vpnPermissionNotGranted": m98,
     "vpnRestrictedByAdministrator": MessageLookupByLibrary.simpleMessage(
       "VPN на этом устройстве ограничен администратором",
     ),
@@ -2375,8 +2384,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "writeToSystemDesc": MessageLookupByLibrary.simpleMessage(
       "«Записывать в систему» также устанавливает системные часы; Android это игнорирует.",
     ),
-    "yearsAgo": m98,
-    "yearsAgoShort": m99,
+    "yearsAgo": m99,
+    "yearsAgoShort": m100,
     "yes": MessageLookupByLibrary.simpleMessage("Да"),
     "zhCN": MessageLookupByLibrary.simpleMessage("Упрощённый китайский"),
   };

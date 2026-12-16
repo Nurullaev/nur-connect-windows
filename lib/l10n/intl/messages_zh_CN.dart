@@ -225,13 +225,15 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m95(transport) => "${transport} 请求头";
 
-  static String m96(label) => "${label}必须为URL";
+  static String m96(delay) => "${delay} ms";
 
-  static String m97(appName) => "你没有允许 ${appName} 建立 VPN 连接";
+  static String m97(label) => "${label}必须为URL";
 
-  static String m98(count) => "${count} 年前";
+  static String m98(appName) => "你没有允许 ${appName} 建立 VPN 连接";
 
   static String m99(count) => "${count} 年前";
+
+  static String m100(count) => "${count} 年前";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -1652,6 +1654,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "trafficUsage": MessageLookupByLibrary.simpleMessage("流量统计"),
     "transport": MessageLookupByLibrary.simpleMessage("传输协议"),
     "transportHeaders": m95,
+    "trayDelayMs": m96,
+    "trayModeRule": MessageLookupByLibrary.simpleMessage("规则"),
+    "trayOtherGroups": MessageLookupByLibrary.simpleMessage("其他分组"),
+    "trayRoutingMode": MessageLookupByLibrary.simpleMessage("路由模式"),
+    "trayServer": MessageLookupByLibrary.simpleMessage("服务器"),
     "tun": MessageLookupByLibrary.simpleMessage("虚拟网卡"),
     "tunAuthorizationFailed": MessageLookupByLibrary.simpleMessage(
       "虚拟网卡授权失败，已关闭。",
@@ -1728,7 +1735,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "upload": MessageLookupByLibrary.simpleMessage("上传"),
     "uploadBandwidth": MessageLookupByLibrary.simpleMessage("上行带宽"),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
-    "urlTip": m96,
+    "urlTip": m97,
     "useHosts": MessageLookupByLibrary.simpleMessage("使用Hosts"),
     "useSystemHosts": MessageLookupByLibrary.simpleMessage("使用系统Hosts"),
     "usedTraffic": MessageLookupByLibrary.simpleMessage("已用流量"),
@@ -1751,7 +1758,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "vpnEnableDesc": MessageLookupByLibrary.simpleMessage(
       "VPN 通过 VpnService 自动路由系统所有流量。",
     ),
-    "vpnPermissionNotGranted": m97,
+    "vpnPermissionNotGranted": m98,
     "vpnRestrictedByAdministrator": MessageLookupByLibrary.simpleMessage(
       "此设备的管理员限制了 VPN",
     ),
@@ -1762,8 +1769,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "writeToSystemDesc": MessageLookupByLibrary.simpleMessage(
       "写入系统会同时设置系统时钟，Android 上不生效。",
     ),
-    "yearsAgo": m98,
-    "yearsAgoShort": m99,
+    "yearsAgo": m99,
+    "yearsAgoShort": m100,
     "yes": MessageLookupByLibrary.simpleMessage("是"),
     "zhCN": MessageLookupByLibrary.simpleMessage("中文简体"),
   };

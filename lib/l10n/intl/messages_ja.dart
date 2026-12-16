@@ -228,13 +228,15 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m95(transport) => "${transport} リクエストヘッダー";
 
-  static String m96(label) => "${label}はURLである必要があります";
+  static String m96(delay) => "${delay} ms";
 
-  static String m97(appName) => "${appName} の VPN 接続が許可されませんでした";
+  static String m97(label) => "${label}はURLである必要があります";
 
-  static String m98(count) => "${count} 年前";
+  static String m98(appName) => "${appName} の VPN 接続が許可されませんでした";
 
   static String m99(count) => "${count} 年前";
+
+  static String m100(count) => "${count} 年前";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -1829,6 +1831,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "trafficUsage": MessageLookupByLibrary.simpleMessage("トラフィック統計"),
     "transport": MessageLookupByLibrary.simpleMessage("トランスポート"),
     "transportHeaders": m95,
+    "trayDelayMs": m96,
+    "trayModeRule": MessageLookupByLibrary.simpleMessage("ルール"),
+    "trayOtherGroups": MessageLookupByLibrary.simpleMessage("その他のグループ"),
+    "trayRoutingMode": MessageLookupByLibrary.simpleMessage("ルーティングモード"),
+    "trayServer": MessageLookupByLibrary.simpleMessage("サーバー"),
     "tun": MessageLookupByLibrary.simpleMessage("TUN"),
     "tunAuthorizationFailed": MessageLookupByLibrary.simpleMessage(
       "TUN の権限を取得できなかったため、オフにしました。",
@@ -1923,7 +1930,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "upload": MessageLookupByLibrary.simpleMessage("アップロード"),
     "uploadBandwidth": MessageLookupByLibrary.simpleMessage("アップロード帯域幅"),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
-    "urlTip": m96,
+    "urlTip": m97,
     "useHosts": MessageLookupByLibrary.simpleMessage("Hostsを使用"),
     "useSystemHosts": MessageLookupByLibrary.simpleMessage("システムのHostsを使用"),
     "usedTraffic": MessageLookupByLibrary.simpleMessage("使用済みトラフィック"),
@@ -1948,7 +1955,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "vpnEnableDesc": MessageLookupByLibrary.simpleMessage(
       "VPN は VpnService でシステムの全トラフィックを自動的にルーティングします。",
     ),
-    "vpnPermissionNotGranted": m97,
+    "vpnPermissionNotGranted": m98,
     "vpnRestrictedByAdministrator": MessageLookupByLibrary.simpleMessage(
       "このデバイスでは管理者によって VPN が制限されています",
     ),
@@ -1959,8 +1966,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "writeToSystemDesc": MessageLookupByLibrary.simpleMessage(
       "システムに書き込むを有効にするとシステムクロックも設定します。Android では無視されます。",
     ),
-    "yearsAgo": m98,
-    "yearsAgoShort": m99,
+    "yearsAgo": m99,
+    "yearsAgoShort": m100,
     "yes": MessageLookupByLibrary.simpleMessage("はい"),
     "zhCN": MessageLookupByLibrary.simpleMessage("簡体字中国語"),
   };

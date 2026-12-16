@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 
 import 'package:collection/collection.dart';
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/nur_connect_servers.dart';
 import 'package:fl_clash/database/database.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/proxy_chains/proxy_chains.dart';

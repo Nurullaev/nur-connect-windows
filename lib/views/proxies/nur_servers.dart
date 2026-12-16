@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:collection/collection.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/nur_connect_servers.dart';
 import 'package:fl_clash/enum/enum.dart';
@@ -49,11 +48,11 @@ NurServerList watchNurServerList(WidgetRef ref, {String search = ''}) {
     selectedMap: ref.watch(selectedMapProvider),
     defaultTestUrl: ref.watch(realTestUrlProvider(null)),
   );
-  final group =
-      sorted.firstWhereOrNull(
-        (item) => item.name == profile?.currentGroupName,
-      ) ??
-      sorted.panelServerGroup(profile?.headers.serverGroup);
+  final group = nurServerGroup(
+    sorted,
+    currentGroupName: profile?.currentGroupName,
+    serverGroup: profile?.headers.serverGroup,
+  );
   final choices = group == null
       ? const <Proxy>[]
       : nurConnectServerChoices(group, ref.watch(groupsProvider));

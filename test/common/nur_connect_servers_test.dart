@@ -126,4 +126,65 @@ void main() {
       expect(names, ['Servers', 'Netherlands']);
     });
   });
+
+  group('nurTrayServers', () {
+    const autoEu = Proxy(name: 'Auto EU', type: 'URLTest');
+    const poland = Proxy(name: 'Poland', type: 'Selector');
+    const vpn = Group(
+      name: 'VPN',
+      type: GroupType.Selector,
+      now: 'Auto EU',
+      all: [autoEu, _direct, poland, _nl, _nl, _reject, _fr],
+    );
+    const all = [
+      vpn,
+      Group(name: 'Auto EU', type: GroupType.URLTest, all: [_nl, _fr]),
+      Group(name: 'Poland', type: GroupType.Selector, all: [_nl]),
+    ];
+
+    test('splits automatic choices from servers, once each, without '
+        'builtin outbounds', () {
+      final servers = nurTrayServers(sorted: all, all: all)!;
+      expect(servers.group.name, 'VPN');
+      expect(servers.automatic.map((p) => p.name), ['Auto EU']);
+      expect(servers.servers.map((p) => p.name), [
+        'Poland',
+        'Netherlands',
+        'France',
+      ]);
+      // Auto EU and Poland are choices already, so no group is left apart.
+      expect(servers.others, isEmpty);
+    });
+
+    test('follows the group the app shows and keeps unrelated groups', () {
+      const media = Group(name: 'Media', type: GroupType.Selector, all: [_fr]);
+      final servers = nurTrayServers(
+        sorted: [...all, media],
+        all: [...all, media],
+        currentGroupName: 'VPN',
+      )!;
+      expect(servers.others.map((g) => g.name), ['Media']);
+      expect(
+        nurTrayServers(
+          sorted: [...all, media],
+          all: [...all, media],
+          currentGroupName: 'Media',
+        )!.group.name,
+        'Media',
+      );
+    });
+
+    test('global routing lists GLOBAL without the plain selectors', () {
+      final global = _global([_direct, _reject, autoEu, poland, _nl]);
+      final groups = nurConnectServerGroups([global, ...all], Mode.global);
+      final servers = nurTrayServers(sorted: groups, all: [global, ...all])!;
+      expect(servers.group.name, 'GLOBAL');
+      expect(servers.automatic.map((p) => p.name), ['Auto EU']);
+      expect(servers.servers.map((p) => p.name), ['Netherlands']);
+    });
+
+    test('no group means no server menu', () {
+      expect(nurTrayServers(sorted: const [], all: const []), isNull);
+    });
+  });
 }

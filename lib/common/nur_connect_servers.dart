@@ -61,3 +61,66 @@ List<Proxy> nurConnectServerChoices(Group group, List<Group> groups) {
         proxy,
   ];
 }
+
+/// The group the server list shows: the one the user opened, else the
+/// panel's server group, as the home and the servers page pick it.
+Group? nurServerGroup(
+  List<Group> sorted, {
+  String? currentGroupName,
+  String? serverGroup,
+}) =>
+    sorted.firstWhereOrNull((item) => item.name == currentGroupName) ??
+    sorted.panelServerGroup(serverGroup);
+
+/// A group that picks its own server, such as url-test or fallback.
+bool isAutomaticGroup(Group? group) =>
+    group != null &&
+    const {
+      GroupType.URLTest,
+      GroupType.Fallback,
+      GroupType.LoadBalance,
+    }.contains(group.type);
+
+/// One server menu for the menu bar, made of what the app's own server list
+/// shows: the [group] it picks from, its [automatic] choices first, then the
+/// [servers]; a group of servers such as one country stays a single entry.
+/// [others] are the remaining groups a subscription offers apart, none of
+/// which is already a choice here.
+typedef NurTrayServers = ({
+  Group group,
+  List<Proxy> automatic,
+  List<Proxy> servers,
+  List<Group> others,
+});
+
+NurTrayServers? nurTrayServers({
+  required List<Group> sorted,
+  required List<Group> all,
+  String? currentGroupName,
+  String? serverGroup,
+}) {
+  final group = nurServerGroup(
+    sorted,
+    currentGroupName: currentGroupName,
+    serverGroup: serverGroup,
+  );
+  if (group == null) return null;
+  final seen = <String>{};
+  final automatic = <Proxy>[];
+  final servers = <Proxy>[];
+  for (final proxy in nurConnectServerChoices(group, all)) {
+    if (!seen.add(proxy.name)) continue;
+    (isAutomaticGroup(all.getGroup(proxy.name)) ? automatic : servers).add(
+      proxy,
+    );
+  }
+  return (
+    group: group,
+    automatic: automatic,
+    servers: servers,
+    others: [
+      for (final item in sorted)
+        if (item.name != group.name && !seen.contains(item.name)) item,
+    ],
+  );
+}
