@@ -211,8 +211,21 @@ class SetupAction extends _$SetupAction {
         return true;
       }
     }
+    if (running && _coreIsDown) {
+      // A Core whose start failed does not come back by itself, and a
+      // listener asked of it would only time out: start the Core again and
+      // let the restart bring the run up.
+      return ref.read(coreActionProvider.notifier).restartCore(running: true);
+    }
     return _run(running, initialize: running && initialize);
   }
+
+  bool get _coreIsDown =>
+      system.isDesktop &&
+      ref.read(coreActionProvider.notifier).startFailed &&
+      ref.read(coreStatusProvider) == CoreStatus.disconnected &&
+      !ref.read(safeModeProvider) &&
+      ref.read(currentProfileProvider)?.accessRefusal == null;
 
   Future<bool> _run(
     bool running, {

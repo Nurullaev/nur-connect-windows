@@ -16,12 +16,23 @@ class CoreAction extends _$CoreAction {
   bool _restartingAfterCrash = false;
   String? _unansweredCrash;
   bool _answeringCrashes = false;
+  bool _startFailed = false;
+
+  /// The Core was never brought up: its start, and the one retry, failed.
+  /// Nothing relaunches it by itself, unlike a Core that crashed.
+  bool get startFailed => _startFailed;
 
   @override
   void build() {}
 
   @protected
   DateTime currentTime() => DateTime.now();
+
+  /// The pause before the one retry of a launched Core that never connected:
+  /// a first open of a new executable (an antivirus scan, the Helper still
+  /// starting at logon) can outlast the connection timeout once.
+  @protected
+  Duration get startRetryDelay => const Duration(seconds: 2);
 
   Future<void> initCore() async {
     final isInit = await _core.isInit;
@@ -43,17 +54,47 @@ class CoreAction extends _$CoreAction {
   Future<void> startCore() async {
     final restartsBegun = _restartsBegun;
     ref.read(coreStatusProvider.notifier).value = CoreStatus.connecting;
+    Object failure;
     try {
       final result = await startLifecycle();
       await _applyLifecycleResult(result);
+      return;
     } catch (error) {
-      // A restart begun since, such as one answering a crash in init, owns it.
+      failure = error;
+    }
+    // A restart begun since, such as one answering a crash in init, owns it.
+    if (restartsBegun != _restartsBegun) {
+      return;
+    }
+    if (failure case DesktopCoreFailure(
+      phase: DesktopCorePhase.starting,
+    ) when !coreIsEmbedded) {
+      commonPrint.log(
+        'Core did not start, trying once more: ${compactError(failure)}',
+        logLevel: LogLevel.warning,
+      );
+      await Future<void>.delayed(startRetryDelay);
       if (restartsBegun != _restartsBegun) {
         return;
       }
-      ref.read(coreStatusProvider.notifier).value = CoreStatus.disconnected;
-      dialogs.showNotifier(error.toString(), level: MessageLevel.error);
+      // Launched as the first start was: nothing ran yet to bring back.
+      try {
+        final result = await restartLifecycle();
+        if (restartsBegun != _restartsBegun) {
+          return;
+        }
+        await _applyLifecycleResult(result);
+        return;
+      } catch (error) {
+        if (restartsBegun != _restartsBegun) {
+          return;
+        }
+        failure = error;
+      }
     }
+    _startFailed = true;
+    ref.read(coreStatusProvider.notifier).value = CoreStatus.disconnected;
+    dialogs.showNotifier(failure.toString(), level: MessageLevel.error);
   }
 
   @protected
@@ -73,6 +114,7 @@ class CoreAction extends _$CoreAction {
     if (result.outcome == CoreLifecycleOutcome.superseded) {
       return false;
     }
+    _startFailed = false;
     ref.read(coreStatusProvider.notifier).value = CoreStatus.connected;
     await initCore();
     return true;

@@ -973,6 +973,70 @@ void main() {
       },
     );
 
+    test('a launched Core that never connected is started once more', () async {
+      final container = ProviderContainer(
+        overrides: [coreActionProvider.overrideWith(_TestCoreAction.new)],
+      );
+      addTearDown(container.dispose);
+      final coreAction =
+          container.read(coreActionProvider.notifier) as _TestCoreAction;
+      coreAction.startError = const DesktopCoreFailure(
+        code: 'start_failed',
+        phase: DesktopCorePhase.starting,
+        revision: 1,
+      );
+
+      await coreAction.startCore();
+
+      expect(coreAction.lifecycleRestartCount, 1);
+      expect(coreAction.initCoreCount, 1);
+      expect(container.read(coreStatusProvider), CoreStatus.connected);
+      expect(coreAction.startFailed, isFalse);
+    });
+
+    test('the one retry failing too leaves the Core down', () async {
+      final container = ProviderContainer(
+        overrides: [coreActionProvider.overrideWith(_TestCoreAction.new)],
+      );
+      addTearDown(container.dispose);
+      final coreAction =
+          container.read(coreActionProvider.notifier) as _TestCoreAction;
+      const failure = DesktopCoreFailure(
+        code: 'start_failed',
+        phase: DesktopCorePhase.starting,
+        revision: 1,
+      );
+      coreAction
+        ..startError = failure
+        ..restartError = failure;
+
+      await coreAction.startCore();
+
+      expect(coreAction.lifecycleRestartCount, 1);
+      expect(coreAction.initCoreCount, 0);
+      expect(container.read(coreStatusProvider), CoreStatus.disconnected);
+      expect(coreAction.startFailed, isTrue);
+    });
+
+    test('a start failing for another reason is not retried', () async {
+      final container = ProviderContainer(
+        overrides: [coreActionProvider.overrideWith(_TestCoreAction.new)],
+      );
+      addTearDown(container.dispose);
+      final coreAction =
+          container.read(coreActionProvider.notifier) as _TestCoreAction;
+      coreAction.startError = const DesktopCoreFailure(
+        code: 'lifecycle_closed',
+        phase: DesktopCorePhase.closed,
+        revision: 1,
+      );
+
+      await coreAction.startCore();
+
+      expect(coreAction.lifecycleRestartCount, 0);
+      expect(container.read(coreStatusProvider), CoreStatus.disconnected);
+    });
+
     test('startCore treats a coalesced outcome as applied', () async {
       final container = ProviderContainer(
         overrides: [coreActionProvider.overrideWith(_TestCoreAction.new)],
@@ -1511,6 +1575,53 @@ void main() {
       },
     );
 
+    test('connecting while the Core is down starts the Core again', () async {
+      late _RestartRecordingCoreAction coreAction;
+      final container = ProviderContainer(
+        overrides: [
+          initProvider.overrideWithBuild((_, _) => true),
+          coreActionProvider.overrideWith(() {
+            coreAction = _RestartRecordingCoreAction();
+            return coreAction;
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.read(coreActionProvider);
+      coreAction.failedStart = true;
+      container.read(coreStatusProvider.notifier).value =
+          CoreStatus.disconnected;
+
+      final applied = await container
+          .read(setupActionProvider.notifier)
+          .setRunning(true);
+
+      expect(applied, isTrue);
+      expect(coreAction.restartCount, 1);
+      expect(coreAction.restartRunning, [true]);
+    });
+
+    test('connecting to a connected Core does not restart it', () async {
+      late _RestartRecordingCoreAction coreAction;
+      final container = ProviderContainer(
+        overrides: [
+          initProvider.overrideWithBuild((_, _) => true),
+          coreActionProvider.overrideWith(() {
+            coreAction = _RestartRecordingCoreAction();
+            return coreAction;
+          }),
+          setupActionProvider.overrideWith(_NoListenerSetupAction.new),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.read(coreActionProvider);
+      container.read(coreStatusProvider.notifier).value = CoreStatus.connected;
+
+      await container.read(setupActionProvider.notifier).setRunning(true);
+
+      expect(coreAction.restartCount, 0);
+    });
+
     test(
       'a TUN the Core could not open relaunches it on the next enable, once',
       () async {
@@ -1534,6 +1645,8 @@ void main() {
           ],
         );
         addTearDown(container.dispose);
+        // Held, so the auto-dispose settings outlive the awaits below.
+        container.listen(patchClashConfigProvider, (_, _) {});
         final patch = container.read(patchClashConfigProvider.notifier);
         patch.update((state) => state.copyWith.tun(enable: true));
         container.read(setupActionProvider);
@@ -1781,8 +1894,17 @@ class _TestCoreAction extends CoreAction {
     await initCompleter?.future;
   }
 
+  Object? startError;
+
+  @override
+  Duration get startRetryDelay => Duration.zero;
+
   @override
   Future<CoreLifecycleResult> startLifecycle() {
+    final error = startError;
+    if (error != null) {
+      return Future.error(error);
+    }
     return startCompleter?.future ?? Future.value(startResult);
   }
 
@@ -1852,12 +1974,25 @@ const _restartResult = CoreLifecycleResult(
 class _RestartRecordingCoreAction extends CoreAction {
   int restartCount = 0;
   bool restartResult = true;
+  final List<bool?> restartRunning = [];
+
+  bool failedStart = false;
+
+  @override
+  bool get startFailed => failedStart;
 
   @override
   Future<bool> restartCore({bool? running}) async {
     restartCount++;
+    restartRunning.add(running);
     return restartResult;
   }
+}
+
+/// Answers the listener at once, so a start needs no Core.
+class _NoListenerSetupAction extends SetupAction {
+  @override
+  Future<bool> setCoreRunning(bool running) async => true;
 }
 
 class _FailingRestartCoreAction extends CoreAction {
