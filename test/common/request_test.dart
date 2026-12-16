@@ -257,6 +257,29 @@ void main() {
       );
     });
 
+    test('an Android build passes over a release made for the desktop '
+        'alone', () async {
+      installed('stable', '1.0.12');
+      const apk = 'NurConnect-M-android-arm64-v8a.apk';
+      const universal = 'NurConnect-M-android-universal.apk';
+      final request = Request()
+        ..dio.httpClientAdapter = _UrlAdapter({
+          'https://api.github.com/repos/$repository/releases/latest': () =>
+              json(release('v1.0.13', [exe, dmg])),
+          'https://api.github.com/repos/$repository/releases?per_page=100':
+              () => json([
+                release('v1.0.13', [exe, dmg]),
+                release('v1.0.12', [exe, dmg, apk]),
+              ]),
+        });
+
+      // v1.0.12 is the newest with an APK and no newer than the app.
+      expect(
+        (await request.checkForUpdate(installs: {apk, universal}))?['tag_name'],
+        isNot('v1.0.13'),
+      );
+    });
+
     test('a stable build hears of nothing when no release has its '
         'file', () async {
       installed('stable', '1.0.9');

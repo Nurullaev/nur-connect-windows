@@ -103,7 +103,10 @@ class CommonAction extends _$CommonAction {
         ? headers?.preUpdateManifestUrl
         : headers?.updateManifestUrl;
     if (manifestUrl == null) {
-      return request.checkForUpdate();
+      // Like the desktop, only a release that carries this device's APK is
+      // offered: a release made for the desktop alone would otherwise show
+      // as an update with nothing to install.
+      return request.checkForUpdate(installs: await _installableFiles());
     }
     try {
       return await fetchManifestUpdate(
