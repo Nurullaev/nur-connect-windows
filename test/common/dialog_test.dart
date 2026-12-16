@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/manager/status_manager.dart';
@@ -7,12 +9,17 @@ import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/views/disclaimer.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/glyph_finders.dart';
 import '../helpers/test_app.dart';
+
+class _BackIntent extends Intent {
+  const _BackIntent();
+}
 
 Future<ProviderContainer> _pumpHost(
   WidgetTester tester, {
@@ -368,6 +375,59 @@ void main() {
       await tester.tap(find.text('Exit'));
       await tester.pumpAndSettle();
       expect(await agreed, isFalse);
+    },
+  );
+
+  testWidgets(
+    'Escape on desktop neither declines the disclaimer nor quits the app',
+    (tester) async {
+      tester.view.physicalSize = const Size(1000, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      globalState.container = container;
+      container
+          .read(viewSizeProvider.notifier)
+          .update((_) => const Size(1000, 800));
+      var backs = 0;
+      // As the app maps it: Escape walks Back on the root navigator.
+      await tester.pumpWidget(
+        Shortcuts(
+          shortcuts: const {
+            SingleActivator(LogicalKeyboardKey.escape): _BackIntent(),
+          },
+          child: Actions(
+            actions: {
+              _BackIntent: CallbackAction<_BackIntent>(
+                onInvoke: (_) {
+                  backs++;
+                  return rootNavigatorKey.currentState?.maybePop();
+                },
+              ),
+            },
+            child: UncontrolledProviderScope(
+              container: container,
+              child: const TestApp(child: Scaffold(body: SizedBox.shrink())),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      var settled = false;
+      final agreed = requestDisclaimerConsent();
+      unawaited(agreed.then((_) => settled = true));
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+
+      expect(backs, 0);
+      expect(settled, isFalse);
+      expect(find.byType(DisclaimerView), findsOneWidget);
+      await _agree(tester);
+      expect(await agreed, isTrue);
     },
   );
 

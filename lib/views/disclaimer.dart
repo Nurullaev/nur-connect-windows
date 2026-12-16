@@ -3,6 +3,7 @@ import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -84,29 +85,43 @@ class DisclaimerView extends StatelessWidget {
             ),
           );
         }
-        return Scaffold(
-          body: SafeArea(
-            child: _ConsentLayout(
-              maxWidth: _maxContentWidth,
-              gutter: _desktopGutter,
-              compact: false,
-              child: _buildBody(
-                padding: const EdgeInsets.fromLTRB(
-                  _desktopGutter,
-                  _desktopTopPadding,
-                  _desktopGutter,
-                  32,
-                ),
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 20),
-                    child: Text(
-                      appLocalizations.disclaimer,
-                      style: AppTextStyle.title2.of(context, emphasized: true),
+        // On a computer Escape walks Back, and leaving this page declines,
+        // which quits: only Exit or I agree decide here.
+        return Shortcuts(
+          shortcuts: const {
+            SingleActivator(LogicalKeyboardKey.escape):
+                DoNothingAndStopPropagationIntent(),
+          },
+          child: Focus(
+            autofocus: true,
+            child: Scaffold(
+              body: SafeArea(
+                child: _ConsentLayout(
+                  maxWidth: _maxContentWidth,
+                  gutter: _desktopGutter,
+                  compact: false,
+                  child: _buildBody(
+                    padding: const EdgeInsets.fromLTRB(
+                      _desktopGutter,
+                      _desktopTopPadding,
+                      _desktopGutter,
+                      32,
                     ),
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 20),
+                        child: Text(
+                          appLocalizations.disclaimer,
+                          style: AppTextStyle.title2.of(
+                            context,
+                            emphasized: true,
+                          ),
+                        ),
+                      ),
+                      ...terms,
+                    ],
                   ),
-                  ...terms,
-                ],
+                ),
               ),
             ),
           ),
