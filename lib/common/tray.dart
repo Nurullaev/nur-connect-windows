@@ -310,11 +310,16 @@ class AppTray implements TrayPort {
               proxyName: proxyName,
             );
           },
-        ),
-      if (trayState.groups.isNotEmpty)
+        )
+      else if (trayState.mode == Mode.direct)
+        // Direct routing hides every group; the item stays, inactive, so
+        // the menu keeps its shape and says why no server can be picked.
+        TrayMenuAction(label: l10n.trayServer, enabled: false),
+      if (trayState.groups.isNotEmpty || trayState.mode == Mode.direct)
         TrayMenuAction(
           label: HotAction.delayTest.label,
           detail: shortcut(HotAction.delayTest),
+          enabled: trayState.groups.isNotEmpty,
           onSelected: () {
             proxiesAction.delayTestGroups(trayState.groups);
           },

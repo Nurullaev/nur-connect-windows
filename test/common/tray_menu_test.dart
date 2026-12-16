@@ -402,6 +402,27 @@ void main() {
     );
   });
 
+  test('direct routing, which shows no group, keeps the server and delay '
+      'entries in place but inactive', () async {
+    container.dispose();
+    container = ProviderContainer(
+      overrides: [trayServersProvider.overrideWithValue(null)],
+    );
+    await update(_trayState(mode: Mode.direct, groups: const []));
+
+    final items = _items(showCall());
+    Map<Object?, Object?> item(String label) =>
+        items.firstWhere((entry) => entry['label'] == label);
+    final l10n = currentAppLocalizations;
+    expect(item(l10n.trayServer)['enabled'], isFalse);
+    expect(item(HotAction.delayTest.label)['enabled'], isFalse);
+    final labels = _labels(showCall());
+    expect(
+      labels.indexOf(l10n.trayServer),
+      labels.indexOf(l10n.trayRoutingMode) + 1,
+    );
+  });
+
   test('a group of thousands lists the first hundred and offers the rest '
       'in the app', () async {
     final big = Group(
