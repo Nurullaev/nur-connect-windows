@@ -29,6 +29,7 @@ void main() {
     WidgetTester tester, {
     required bool isTV,
     required List<bool> closeRequests,
+    bool isDesktop = false,
     PageLabel page = PageLabel.dashboard,
   }) async {
     final container = ProviderContainer(
@@ -64,6 +65,7 @@ void main() {
         child: TestApp(
           child: HomeBackScopeContainer(
             isTV: isTV,
+            isDesktop: isDesktop,
             child: const Scaffold(body: Text('Home')),
           ),
         ),
@@ -123,6 +125,48 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(closeRequests, [true]);
+  });
+
+  testWidgets('Escape on a computer at the home neither hides nor quits', (
+    tester,
+  ) async {
+    final closeRequests = <bool>[];
+    await pumpHomeBack(
+      tester,
+      isTV: false,
+      isDesktop: true,
+      closeRequests: closeRequests,
+    );
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(closeRequests, isEmpty);
+    expect(find.text('Home'), findsOneWidget);
+  });
+
+  testWidgets('Escape on a computer still closes what is open over the home', (
+    tester,
+  ) async {
+    final closeRequests = <bool>[];
+    await pumpHomeBack(
+      tester,
+      isTV: false,
+      isDesktop: true,
+      closeRequests: closeRequests,
+    );
+    final context = tester.element(find.text('Home'));
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => const Scaffold(body: Text('Details'))),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Details'), findsNothing);
+    expect(find.text('Home'), findsOneWidget);
+    expect(closeRequests, isEmpty);
   });
 
   testWidgets('TV Back dismisses an open route before minimizing', (

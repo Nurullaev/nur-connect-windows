@@ -24,6 +24,7 @@ class HomePage extends ConsumerWidget {
     }
     return HomeBackScopeContainer(
       isTV: system.isTV,
+      isDesktop: system.isDesktop,
       child: AppSidebarContainer(
         child: _HomeShell(
           child: Consumer(
@@ -478,10 +479,15 @@ class HomeBackScopeContainer extends ConsumerWidget {
   final Widget child;
   final bool isTV;
 
+  /// Escape reaches here as Back. On a computer it only closes what is open
+  /// over the home, never the app: quitting stays with Exit and Cmd+Q.
+  final bool isDesktop;
+
   const HomeBackScopeContainer({
     super.key,
     required this.child,
     required this.isTV,
+    this.isDesktop = false,
   });
 
   @override
@@ -495,6 +501,8 @@ class HomeBackScopeContainer extends ConsumerWidget {
         if (canPop) {
           // The route's own pop scope may hold an unsaved edit.
           await Navigator.of(realContext).maybePop();
+        } else if (isDesktop) {
+          // Nothing is open over the home: Escape leaves the window as it is.
         } else if (isTV && pageLabel != PageLabel.dashboard) {
           ref
               .read(currentPageLabelProvider.notifier)
