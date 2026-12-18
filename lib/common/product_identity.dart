@@ -23,6 +23,15 @@ const windowsPreInstallerId = '4C0E593A-13A5-4E3C-8F6B-95A400B43B00';
 const windowsNotificationGuid = 'd8c0a9b6-f792-40d5-935f-bc9a2a97508e';
 const windowsPreNotificationGuid = 'e1424dab-1348-404b-b3b6-1ec9047a4842';
 const productRepository = 'Nurullaev/nur-connect-windows';
+
+/// GitHub's numeric id of [productRepository], which stays when the
+/// repository is renamed; the update checks ask the API by it first.
+const productRepositoryId = 1465836863;
+
+/// Every name the repository answers to on GitHub: its own and the one it
+/// may be renamed to. Update checks refuse a release or a redirect that
+/// lands on any other repository.
+const productRepositoryNames = {productRepository, 'Nurullaev/nur-connect'};
 const productWebsite = 'https://nurconnect.app';
 const productUserAgent = 'Nur-Connect-Windows';
 const productLockFile = 'NurConnect.lock';

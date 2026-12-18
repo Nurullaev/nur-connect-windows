@@ -380,7 +380,7 @@ void main() {
             302,
             headers: {
               HttpHeaders.locationHeader: [
-                'https://github.com/owner/repo/releases/tag/v1.2.4',
+                'https://github.com/$repository/releases/tag/v1.2.4',
               ],
             },
           ),

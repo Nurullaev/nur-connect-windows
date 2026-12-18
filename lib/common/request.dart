@@ -209,29 +209,110 @@ class Request {
         logLevel: LogLevel.warning,
       );
     }
-    final feed = await dio.get<String>(
-      'https://github.com/$repository/releases.atom',
-      options: Options(responseType: ResponseType.plain),
-    );
+    final feed = await _gitHubPage('releases.atom');
     return _withDownload(
-      newestPrereleaseInFeed(feed.data ?? ''),
+      newestPrereleaseInFeed(feed.body ?? ''),
       installs: installs,
     );
   }
 
-  Future<List<dynamic>> _releases() async {
-    final releases = <dynamic>[];
-    String? next =
-        'https://api.github.com/repos/$repository/releases?per_page=100';
-    for (var page = 0; next != null && page < _releasePages; page++) {
-      final response = await dio.get<List<dynamic>>(
-        next,
+  /// The release API asked by the repository's id, which outlives a rename,
+  /// then by its name. A spent quota is the same for both, so it goes
+  /// straight on to the quota-free fallbacks.
+  Future<Response<T>> _api<T>(String path) async {
+    try {
+      return await dio.get<T>(
+        'https://api.github.com/repositories/$productRepositoryId/$path',
         options: Options(responseType: ResponseType.json),
       );
-      releases.addAll(response.data ?? const []);
+    } on DioException catch (error) {
+      if (isQuotaFailure(error)) {
+        rethrow;
+      }
+      commonPrint.log(
+        'release API by id failed: ${compactError(error)}',
+        logLevel: LogLevel.warning,
+      );
+    }
+    return dio.get<T>(
+      'https://api.github.com/repos/$repository/$path',
+      options: Options(responseType: ResponseType.json),
+    );
+  }
+
+  /// A page of the app's own repository on github.com, with every redirect
+  /// followed by hand: each hop must stay on HTTPS github.com and on
+  /// [productRepositoryNames]. Returns the body with the URL it came from,
+  /// or the first redirect that [stopAt] accepts, without asking it.
+  Future<({Uri uri, String? body})> _gitHubPage(
+    String path, {
+    bool Function(Uri uri)? stopAt,
+  }) async {
+    var current = Uri.parse('https://github.com/$repository/$path');
+    final seen = <String>{};
+    for (var hop = 0; hop <= maxGitHubRedirects; hop++) {
+      if (!isProductGitHubUri(current)) {
+        throw FormatException('Redirect leaves the repository', '$current');
+      }
+      if (!seen.add(current.toString())) {
+        throw FormatException('Redirect loop', '$current');
+      }
+      if (stopAt?.call(current) ?? false) {
+        return (uri: current, body: null);
+      }
+      final response = await dio.getUri<String>(
+        current,
+        options: Options(
+          responseType: ResponseType.plain,
+          followRedirects: false,
+          validateStatus: (status) => status != null && status < 400,
+        ),
+      );
+      final status = response.statusCode ?? 0;
+      if (status < 300) {
+        return (uri: current, body: response.data);
+      }
+      final location = response.headers.value(HttpHeaders.locationHeader);
+      final next = location == null ? null : Uri.tryParse(location.trim());
+      if (next == null) {
+        throw FormatException('No release tag in the redirect', location);
+      }
+      current = current.resolveUri(next);
+    }
+    throw FormatException('Too many redirects', '$current');
+  }
+
+  Future<List<dynamic>> _releases() async {
+    final releases = <dynamic>[];
+    // The first page goes through [_api]; later ones follow its Link header.
+    String? next = '';
+    for (var page = 0; next != null && page < _releasePages; page++) {
+      final response = page == 0
+          ? await _api<List<dynamic>>('releases?per_page=100')
+          : await dio.get<List<dynamic>>(
+              next,
+              options: Options(responseType: ResponseType.json),
+            );
+      releases.addAll(
+        (response.data ?? const []).where(
+          (release) => release is! Map || isProductRelease(release),
+        ),
+      );
       next = nextPageOf(response.headers.value('link'));
+      if (next != null && !_isGitHubApi(next)) {
+        next = null;
+      }
     }
     return releases;
+  }
+
+  static bool _isGitHubApi(String url) {
+    final uri = Uri.tryParse(url);
+    return uri != null &&
+        uri.scheme == 'https' &&
+        uri.host == 'api.github.com' &&
+        uri.userInfo.isEmpty &&
+        (!uri.hasPort || uri.port == 443);
   }
 
   /// The release page redirect still answers once the hourly API quota is spent.
@@ -241,35 +322,38 @@ class Request {
     Set<String> installs = const {},
   }) async {
     try {
-      final response = await dio.get<Map<String, dynamic>>(
-        'https://api.github.com/repos/$repository/releases/latest',
-        options: Options(responseType: ResponseType.json),
-      );
+      final response = await _api<Map<String, dynamic>>('releases/latest');
       final latest = response.data!;
-      if (carriesInstall(latest, installs) != false) {
-        return latest;
+      if (isProductRelease(latest)) {
+        if (carriesInstall(latest, installs) != false) {
+          return latest;
+        }
+        return newestStableRelease(await _releases(), installs: installs);
       }
-      return newestStableRelease(await _releases(), installs: installs);
+      // Only the name could lead elsewhere; the release page decides then.
+      commonPrint.log(
+        'latest release API named another repository: ${latest['html_url']}',
+        logLevel: LogLevel.warning,
+      );
     } on DioException catch (error) {
       commonPrint.log(
         'latest release API failed: ${compactError(error)}',
         logLevel: LogLevel.warning,
       );
     }
-    final response = await dio.get<void>(
-      'https://github.com/$repository/releases/latest',
-      options: Options(
-        followRedirects: false,
-        validateStatus: (status) => status != null && status < 400,
-      ),
+    // A rename answers 301 to the new name, which answers 302 to the tag.
+    final page = await _gitHubPage(
+      'releases/latest',
+      stopAt: (uri) => releaseTagOf(uri) != null,
     );
-    final location = response.headers.value(HttpHeaders.locationHeader);
-    final segments = Uri.tryParse(location ?? '')?.pathSegments ?? const [];
-    final tagIndex = segments.indexOf('tag') + 1;
-    if (tagIndex == 0 || tagIndex >= segments.length) {
-      throw FormatException('No release tag in the redirect', location);
+    final tag = releaseTagOf(page.uri);
+    if (tag == null) {
+      throw FormatException('No release tag in the redirect', '${page.uri}');
     }
-    return _withDownload({'tag_name': segments[tagIndex]}, installs: installs);
+    if (!_stableTag.hasMatch(tag)) {
+      throw FormatException('Not a stable release tag', tag);
+    }
+    return _withDownload({'tag_name': tag}, installs: installs);
   }
 
   /// A release known by its tag alone, as the quota-free fallbacks give it,
@@ -306,6 +390,59 @@ class Request {
 final request = Request();
 
 const _releasePages = 5;
+
+/// How many redirects a github.com page may take: a rename adds one to the
+/// release redirect, and a second rename another.
+const maxGitHubRedirects = 5;
+
+/// A spent or throttled API quota, which the name-based API shares.
+bool isQuotaFailure(DioException error) {
+  final status = error.response?.statusCode;
+  return status == HttpStatus.forbidden || status == HttpStatus.tooManyRequests;
+}
+
+/// Whether [uri] is HTTPS github.com within one of [productRepositoryNames].
+bool isProductGitHubUri(Uri uri) {
+  final segments = uri.pathSegments;
+  return uri.scheme == 'https' &&
+      uri.host.toLowerCase() == 'github.com' &&
+      uri.userInfo.isEmpty &&
+      (!uri.hasPort || uri.port == 443) &&
+      segments.length >= 2 &&
+      _isProductRepository('${segments[0]}/${segments[1]}');
+}
+
+bool _isProductRepository(String name) {
+  final lower = name.toLowerCase();
+  return productRepositoryNames.any((known) => known.toLowerCase() == lower);
+}
+
+/// The tag a github.com release URL of the app's repository names.
+String? releaseTagOf(Uri uri) {
+  if (!isProductGitHubUri(uri)) {
+    return null;
+  }
+  final segments = uri.pathSegments;
+  if (segments.length != 5 ||
+      segments[2] != 'releases' ||
+      segments[3] != 'tag' ||
+      segments[4].isEmpty) {
+    return null;
+  }
+  return segments[4];
+}
+
+/// A release the API names as the app's own, or one that names no page at
+/// all. A release whose page is another repository's is not offered, should
+/// the old name ever answer for someone else.
+bool isProductRelease(Map release) {
+  final page = release['html_url'];
+  if (page == null) {
+    return true;
+  }
+  final uri = page is String ? Uri.tryParse(page) : null;
+  return uri != null && isProductGitHubUri(uri);
+}
 
 /// The app's own pre-release tags; Core builds and other releases share the
 /// list under tags compareVersions cannot read.
