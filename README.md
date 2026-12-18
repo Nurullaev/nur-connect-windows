@@ -16,19 +16,30 @@
 
 ## Скачать
 
+**Выпуск 1.0.14** (17 декабря 2026 г.) · исходники [`1.0.14+27`](https://github.com/Nurullaev/nur-connect-windows/blob/eb1b591235afa122e07e35a72e17baefa0cb15e5/pubspec.yaml).
+В таблице — файлы именно этого опубликованного выпуска.
+
 | Платформа | Требования | Файл |
 | --- | --- | --- |
-| Windows | 10 и 11 · x64 | [Установщик EXE](https://github.com/Nurullaev/nur-connect-windows/releases/latest/download/NurConnect-windows-amd64-setup.exe) · [Переносимая версия ZIP](https://github.com/Nurullaev/nur-connect-windows/releases/latest/download/NurConnect-windows-amd64.zip) |
-| macOS | 13 и новее · Intel и Apple Silicon | [Универсальный DMG](https://github.com/Nurullaev/nur-connect-windows/releases/latest/download/NurConnect-macos-universal.dmg) |
-| Android · Nur Connect M | 7 и новее · ARM64 | [APK](https://github.com/Nurullaev/nur-connect-windows/releases/latest/download/NurConnect-M-android-arm64-v8a.apk) |
+| Windows | 10 и 11 · x64 | [Установщик EXE](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.14/NurConnect-windows-amd64-setup.exe) · [Переносимая версия ZIP](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.14/NurConnect-windows-amd64.zip) |
+| macOS | 13 и новее · Intel и Apple Silicon | [Универсальный DMG](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.14/NurConnect-macos-universal.dmg) |
+| Android · Nur Connect M | 7 и новее · ARM64 | [APK](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.14/NurConnect-M-android-arm64-v8a.apk) |
 
-[Последний выпуск и SHA-256](https://github.com/Nurullaev/nur-connect-windows/releases/latest) · [Что нового в 1.0.12](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.12)
+[Изменения и SHA-256 выпуска 1.0.14](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.14) · [Последний выпуск](https://github.com/Nurullaev/nur-connect-windows/releases/latest)
 
 - **Windows.** Установщик пока без цифровой подписи. Возможно предупреждение SmartScreen.
-- **macOS.** Версия 1.0.12 без подписи Developer ID и нотарификации Apple. См. [инструкцию для первого запуска](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.12).
+- **macOS.** Версия 1.0.14 без подписи Developer ID и нотарификации Apple. См. [инструкцию для первого запуска](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.14).
 - **Android.** При установке APK система может запросить разрешение на установку из выбранного источника.
 
-Для подключения нужна ссылка на подписку с поддержкой Mihomo. В 1.0.12 статус «Работает только прокси» означает, что через локальный прокси идут только программы, настроенные на него. В Windows приложение учитывает масштаб экрана и возвращает прежние настройки системного прокси после отключения.
+Для подключения нужна ссылка на подписку с поддержкой Mihomo. С версии 1.0.12 статус «Работает только прокси» означает, что через локальный прокси идут только программы, настроенные на него. В Windows приложение учитывает масштаб экрана и возвращает прежние настройки системного прокси после отключения.
+
+### Что изменилось в 1.0.13 и 1.0.14
+
+- **Windows и macOS.** Если запущенное ядро не смогло подключиться к приложению, оно повторяет запуск один раз через 2 секунды; при неудаче следующая команда «Подключиться» может восстановить ядро. Escape на главной и на экране условий первого запуска больше не завершает приложение.
+- **macOS.** В строке меню — «Режим маршрутизации» и «Выбор сервера»; выбор общий с главным экраном, автоматические варианты сверху, задержки в мс. В прямом режиме выбор сервера и проверка задержки неактивны.
+- **Android.** При проверке обновлений через GitHub приложение не предлагает выпуск без подходящего APK. Механизм обновлений через манифест провайдера не изменился.
+
+История выпусков, подтверждённые проверки устройств и оставшиеся испытания — в [плане развития](docs/windows/roadmap.md) и [истории изменений](docs/windows/history.md).
 
 <p align="center">
   <img src="docs/assets/screenshots/home-wide-ru.png" alt="Главный экран Nur Connect: подключено" width="100%">
@@ -100,7 +111,7 @@ dart setup.dart windows --env stable --arch amd64
 | Документ | Содержание |
 | --- | --- |
 | [План развития](docs/windows/roadmap.md) | Windows, macOS и Android · возможности, проверки и планы |
-| [История Windows](docs/windows/history.md) | Изменения по версиям |
+| [История изменений](docs/windows/history.md) | Windows и общие изменения · версии, публикации и проверки |
 | [Nur Connect для macOS](docs/macos/README.md) | Установка, сборка и обновления на Mac |
 | [Идентификаторы Windows](docs/windows/identity.md) | EXE, служба, AppData, схемы импорта и User-Agent |
 | [Первая сборка](docs/windows/first-build.md) | Проверки, toolchain и ограничения |
