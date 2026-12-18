@@ -2,8 +2,8 @@
 
 [← План развития всех платформ](roadmap.md) · [Выпуски на GitHub](https://github.com/Nurullaev/nur-connect-windows/releases)
 
-Здесь собраны этапы разработки Windows-версии и общие изменения клиента для Windows, macOS и Android от первой предварительной сборки до **1.0.14**.
-История актуализирована 19 декабря 2026 года по коммиту [`eb1b591`](https://github.com/Nurullaev/nur-connect-windows/commit/eb1b591235afa122e07e35a72e17baefa0cb15e5) от 17 декабря (`pubspec.yaml`: `1.0.14+27`). Описания относятся к моменту выхода каждой версии; реализация, опубликованные файлы и результаты испытаний учитываются отдельно.
+Здесь собраны этапы разработки Windows-версии и общие изменения клиента для Windows, macOS и Android от первой предварительной сборки до **1.0.15**.
+История актуализирована 19 декабря 2026 года по коммиту [`1fe3f30`](https://github.com/Nurullaev/nur-connect-windows/commit/1fe3f3092ee25b61b9af455a7f9df914da7cb314) от 19 декабря (`pubspec.yaml`: `1.0.15+28`). Описания относятся к моменту выхода каждой версии; реализация, опубликованные файлы и результаты испытаний учитываются отдельно.
 Текущие файлы и инструкции доступны на [странице загрузки](https://nurconnect.app/#download) и в [выпусках на GitHub](https://github.com/Nurullaev/nur-connect-windows/releases).
 
 ## Реализовано
@@ -154,23 +154,39 @@
   - Номер версии в исходниках повышен до `1.0.14+27`:
     [`eb1b591`](https://github.com/Nurullaev/nur-connect-windows/commit/eb1b591235afa122e07e35a72e17baefa0cb15e5).
 
+- [x] **1.0.15+28 (19 декабря).**
+  - Все платформы: проверка обновлений обращается к GitHub API по постоянному
+    идентификатору репозитория, затем по имени; при исчерпании лимита (403, 429)
+    сразу переходит к резервной проверке. Резервная проверка через
+    `releases/latest` и лента pre-выпусков проходят цепочку перенаправлений
+    вручную: только HTTPS `github.com` и только собственный репозиторий
+    (текущее и будущее имя), относительные `Location`, защита от циклов и длинных
+    цепочек; тег берётся из перенаправления на страницу выпуска, резервная
+    проверка принимает только обычные (stable) теги. Выпуски другого репозитория
+    не предлагаются, страницы списка выпусков берутся только с `api.github.com`.
+    Проверки SHA-256, идентичности, хостов и размера загрузки не менялись.
+    [`67465c5`](https://github.com/Nurullaev/nur-connect-windows/commit/67465c50e3a5e5f1835f5a5e16461ca3372449ae).
+  - Номер версии в исходниках повышен до `1.0.15+28`:
+    [`1fe3f30`](https://github.com/Nurullaev/nur-connect-windows/commit/1fe3f3092ee25b61b9af455a7f9df914da7cb314).
+
 ## Опубликованные сборки
 
 Метаданные GitHub Releases проверены 19 декабря 2026 года. Оба выпуска опубликованы
 как обычные (не draft и не pre-release); теги указывают на соответствующие коммиты
-версий. Последний стабильный выпуск на эту дату — 1.0.14.
+версий. Последний стабильный выпуск на эту дату — 1.0.15.
 
 | Выпуск | Дата публикации | Исходники | Windows x64 | macOS Universal | Android ARM64 |
 | --- | --- | --- | --- | --- | --- |
 | [v1.0.13](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.13) | 16.12.2026 | `1.0.13+26` · ZIP | EXE, ZIP | DMG | APK |
 | [v1.0.14](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.14) | 17.12.2026 | `1.0.14+27` · ZIP | EXE, ZIP | DMG | APK |
+| [v1.0.15](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.15) | 19.12.2026 | `1.0.15+28` · ZIP | EXE, ZIP | DMG | APK |
 
 В каждом выпуске присутствуют отдельный исходный архив и файлы `.sha256` для
-всех пяти артефактов. Для 1.0.14: [EXE](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.14/NurConnect-windows-amd64-setup.exe),
-[ZIP](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.14/NurConnect-windows-amd64.zip),
-[DMG](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.14/NurConnect-macos-universal.dmg),
-[APK](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.14/NurConnect-M-android-arm64-v8a.apk),
-[исходники](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.14/NurConnect-windows-1.0.14-source.zip).
+всех пяти артефактов. Для 1.0.15: [EXE](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.15/NurConnect-windows-amd64-setup.exe),
+[ZIP](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.15/NurConnect-windows-amd64.zip),
+[DMG](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.15/NurConnect-macos-universal.dmg),
+[APK](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.15/NurConnect-M-android-arm64-v8a.apk),
+[исходники](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.15/NurConnect-windows-1.0.15-source.zip).
 
 Windows ARM64 пока без нативного установщика; доступна x64-сборка.
 Установщик Windows без Authenticode, DMG без Developer ID и нотарификации Apple.

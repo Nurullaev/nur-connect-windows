@@ -8,22 +8,26 @@
 
 ## 下载
 
-**1.0.14 正式版**（2026 年 12 月 17 日）· 源代码版本 [`1.0.14+27`](https://github.com/Nurullaev/nur-connect-windows/blob/eb1b591235afa122e07e35a72e17baefa0cb15e5/pubspec.yaml)。
+**1.0.15 正式版**（2026 年 12 月 19 日）· 源代码版本 [`1.0.15+28`](https://github.com/Nurullaev/nur-connect-windows/blob/1fe3f3092ee25b61b9af455a7f9df914da7cb314/pubspec.yaml)。
 下表链接均指向此已发布版本的文件。
 
 | 平台 | 系统要求 | 文件 |
 | --- | --- | --- |
-| Windows | 10 和 11 · x64 | [EXE 安装程序](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.14/NurConnect-windows-amd64-setup.exe) · [ZIP 便携版](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.14/NurConnect-windows-amd64.zip) |
-| macOS | 13 及以上 · Intel 和 Apple Silicon | [通用版 DMG](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.14/NurConnect-macos-universal.dmg) |
-| Android · Nur Connect M | 7 及以上 · ARM64 | [APK](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.14/NurConnect-M-android-arm64-v8a.apk) |
+| Windows | 10 和 11 · x64 | [EXE 安装程序](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.15/NurConnect-windows-amd64-setup.exe) · [ZIP 便携版](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.15/NurConnect-windows-amd64.zip) |
+| macOS | 13 及以上 · Intel 和 Apple Silicon | [通用版 DMG](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.15/NurConnect-macos-universal.dmg) |
+| Android · Nur Connect M | 7 及以上 · ARM64 | [APK](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.15/NurConnect-M-android-arm64-v8a.apk) |
 
-[1.0.14 更新说明和 SHA-256 校验值](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.14) · [最新版本](https://github.com/Nurullaev/nur-connect-windows/releases/latest)
+[1.0.15 更新说明和 SHA-256 校验值](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.15) · [最新版本](https://github.com/Nurullaev/nur-connect-windows/releases/latest)
 
 - **Windows** 安装程序尚未签名，可能会出现 SmartScreen 提示。
-- **macOS** 1.0.14 版尚未使用 Developer ID 签名，也未通过 Apple 公证。请参阅[首次启动说明（俄语）](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.14)。
+- **macOS** 1.0.15 版尚未使用 Developer ID 签名，也未通过 Apple 公证。请参阅[首次启动说明（俄语）](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.15)。
 - **Android** 安装 APK 时，系统可能会要求允许从当前来源安装应用。
 
 自 1.0.12 版起，“仅代理”表示只有配置了本地代理的应用才会通过它连接。Windows 版可适应显示缩放，并在断开连接后恢复之前的系统代理设置。
+
+### 1.0.15 版更新
+
+- **所有平台**：提高了检查和下载更新的可靠性，并改进了 GitHub 暂时无法访问时的处理。
 
 ### 1.0.13 和 1.0.14 版更新
 

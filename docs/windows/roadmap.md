@@ -1,16 +1,16 @@
 # Nur Connect · План развития
 
-**19 декабря 2026** (исходники от 17 декабря) &nbsp; · &nbsp; [Что уже работает](#реализовано) · [Проверки](#проверено-на-устройствах) · [Известные проблемы](#известные-проблемы) · [Что дальше](#ближайшие-обновления)
+**19 декабря 2026** (исходники от 19 декабря) &nbsp; · &nbsp; [Что уже работает](#реализовано) · [Проверки](#проверено-на-устройствах) · [Известные проблемы](#известные-проблемы) · [Что дальше](#ближайшие-обновления)
 
-[Скачать приложение](https://nurconnect.app/#download) · [Выпуск 1.0.14](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.14) · [История Windows](history.md)
+[Скачать приложение](https://nurconnect.app/#download) · [Выпуск 1.0.15](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.15) · [История Windows](history.md)
 
-С версии **1.0.12** мы выпускаем **Nur Connect** для Windows и macOS и **Nur Connect M** для Android вместе. Текущее состояние исходников в `main` — [`1.0.14+27`](https://github.com/Nurullaev/nur-connect-windows/commit/eb1b591235afa122e07e35a72e17baefa0cb15e5). Стабильный выпуск [1.0.13](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.13) опубликован 16 декабря, [1.0.14](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.14) — 17 декабря; в обоих есть файлы всех трёх платформ. Выберите платформу в таблице, чтобы посмотреть её планы.
+С версии **1.0.12** мы выпускаем **Nur Connect** для Windows и macOS и **Nur Connect M** для Android вместе. Текущее состояние исходников в `main` — [`1.0.15+28`](https://github.com/Nurullaev/nur-connect-windows/commit/1fe3f3092ee25b61b9af455a7f9df914da7cb314). Стабильный выпуск [1.0.13](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.13) опубликован 16 декабря, [1.0.14](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.14) — 17 декабря, [1.0.15](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.15) — 19 декабря; во всех есть файлы трёх платформ. Выберите платформу в таблице, чтобы посмотреть её планы.
 
-| Платформа | Для каких устройств | Файлы выпуска 1.0.14 |
+| Платформа | Для каких устройств | Файлы выпуска 1.0.15 |
 | --- | --- | --- |
-| [Windows](#windows) | Windows 10 и 11, x64 | [EXE](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.14/NurConnect-windows-amd64-setup.exe) · [ZIP](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.14/NurConnect-windows-amd64.zip) |
-| [macOS](#macos) | macOS 13 и новее, Intel и Apple Silicon | [Universal DMG](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.14/NurConnect-macos-universal.dmg) |
-| [Android](#android) | Android 7 и новее, ARM64 | [APK Nur Connect M](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.14/NurConnect-M-android-arm64-v8a.apk) |
+| [Windows](#windows) | Windows 10 и 11, x64 | [EXE](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.15/NurConnect-windows-amd64-setup.exe) · [ZIP](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.15/NurConnect-windows-amd64.zip) |
+| [macOS](#macos) | macOS 13 и новее, Intel и Apple Silicon | [Universal DMG](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.15/NurConnect-macos-universal.dmg) |
+| [Android](#android) | Android 7 и новее, ARM64 | [APK Nur Connect M](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.15/NurConnect-M-android-arm64-v8a.apk) |
 
 В GitHub Releases также опубликованы исходные ZIP и SHA-256 для каждого артефакта. Каталог выпуска подтверждает публикацию файлов, а не результаты их установки и испытаний. Установщик Windows пока без цифровой подписи, DMG без Developer ID и нотарификации Apple. Отдельная нативная сборка Windows ARM64 и публикация Android в Google Play здесь не подтверждены.
 
@@ -20,6 +20,10 @@
 - **Серверы.** Найдите сервер по названию и сравните задержку. Проверка скорости отклика сохраняет ваш выбор.
 - **Подключение.** Кнопка на главной показывает состояние соединения. Статус «Работает только прокси» означает, что подключением пользуются только программы, настроенные на локальный прокси.
 - **Помощь при отказе.** Когда закончилась подписка или исчерпан лимит устройств, приложение показывает доступные действия. Ссылки на бота, кабинет и поддержку предоставляет провайдер.
+
+### Изменения 1.0.15
+
+- **Все платформы:** проверка обновлений обращается к GitHub по постоянному идентификатору репозитория; резервная проверка без API проходит цепочку перенаправлений GitHub (только HTTPS и только собственный репозиторий) и продолжает работать при временной недоступности API.
 
 ### Изменения 1.0.13–1.0.14
 
@@ -87,7 +91,7 @@
 - [ ] Подписать приложение через Developer ID и пройти нотарификацию Apple.
 - [ ] Проверить установку на чистом Mac и переход с версии 1.0.14 без Developer ID на подписанную и нотарифицированную.
 
-[Как открыть DMG](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.14) · [Сборка и обновления macOS](../macos/README.md)
+[Как открыть DMG](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.15) · [Сборка и обновления macOS](../macos/README.md)
 
 ### Android
 

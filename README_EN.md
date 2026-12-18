@@ -9,22 +9,26 @@ An independent client built on [FlClashX](https://github.com/pluralplay/FlClashX
 
 ## Download
 
-**Release 1.0.14** (17 December 2026) · source version [`1.0.14+27`](https://github.com/Nurullaev/nur-connect-windows/blob/eb1b591235afa122e07e35a72e17baefa0cb15e5/pubspec.yaml).
+**Release 1.0.15** (19 December 2026) · source version [`1.0.15+28`](https://github.com/Nurullaev/nur-connect-windows/blob/1fe3f3092ee25b61b9af455a7f9df914da7cb314/pubspec.yaml).
 The table links to files from this published release.
 
 | Platform | Requirements | File |
 | --- | --- | --- |
-| Windows | 10 and 11 · x64 | [EXE installer](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.14/NurConnect-windows-amd64-setup.exe) · [Portable ZIP](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.14/NurConnect-windows-amd64.zip) |
-| macOS | 13 or later · Intel and Apple Silicon | [Universal DMG](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.14/NurConnect-macos-universal.dmg) |
-| Android · Nur Connect M | 7 or later · ARM64 | [APK](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.14/NurConnect-M-android-arm64-v8a.apk) |
+| Windows | 10 and 11 · x64 | [EXE installer](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.15/NurConnect-windows-amd64-setup.exe) · [Portable ZIP](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.15/NurConnect-windows-amd64.zip) |
+| macOS | 13 or later · Intel and Apple Silicon | [Universal DMG](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.15/NurConnect-macos-universal.dmg) |
+| Android · Nur Connect M | 7 or later · ARM64 | [APK](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.15/NurConnect-M-android-arm64-v8a.apk) |
 
-[1.0.14 release notes and SHA-256 checksums](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.14) · [Latest release](https://github.com/Nurullaev/nur-connect-windows/releases/latest)
+[1.0.15 release notes and SHA-256 checksums](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.15) · [Latest release](https://github.com/Nurullaev/nur-connect-windows/releases/latest)
 
 - **Windows.** The installer is unsigned and may trigger a SmartScreen warning.
-- **macOS.** Version 1.0.14 has no Developer ID signature or Apple notarization. See the [first launch instructions in Russian](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.14).
+- **macOS.** Version 1.0.15 has no Developer ID signature or Apple notarization. See the [first launch instructions in Russian](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.15).
 - **Android.** Android may ask you to allow APK installation from the selected source.
 
 Since 1.0.12, “Proxy only” means that only apps configured to use the local proxy send traffic through it. On Windows, the app adapts to display scaling and restores your previous system proxy settings when you disconnect.
+
+### What changed in 1.0.15
+
+- **All platforms.** Update checks and downloads are more reliable, including while GitHub is temporarily unavailable.
 
 ### What changed in 1.0.13 and 1.0.14
 
