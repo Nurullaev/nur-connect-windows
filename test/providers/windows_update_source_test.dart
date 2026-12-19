@@ -83,7 +83,7 @@ void main() {
     expect(adapter.urls, isNotEmpty);
     for (final url in adapter.urls) {
       expect(url.host, 'api.github.com');
-      expect(url.path, startsWith('/repos/$productRepository/releases'));
+      expect(url.path, startsWith('/repositories/$productRepositoryId/releases'));
     }
   }, skip: !Platform.isWindows);
 }
