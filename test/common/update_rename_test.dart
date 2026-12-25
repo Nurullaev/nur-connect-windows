@@ -126,6 +126,65 @@ void main() {
     expect(productRepositoryNames, contains('Nurullaev/nur-connect'));
   });
 
+  for (final moved in [
+    'nurdevteam/nur-connect-windows',
+    'nurdevteam/nur-connect',
+  ]) {
+    group('transferred to $moved', () {
+      for (final file in _all) {
+        test('the API offers $file by the repository id', () async {
+          _installed('1.0.16');
+          final (request, github) = _request({
+            '$_byId/releases/latest': () =>
+                _json(_release('v1.0.17', repo: moved)),
+          });
+
+          final release = await request.checkForUpdate(installs: {file});
+          expect(release?['tag_name'], 'v1.0.17');
+          expect(release?['html_url'], contains(moved));
+          expect(github.asked, ['GET $_byId/releases/latest']);
+        });
+      }
+
+      test('past the quota the old page leads to the new owner', () async {
+        _installed('1.0.16');
+        final (request, _) = _request({
+          ..._quotaSpent(403),
+          '$_page/releases/latest': () =>
+              _redirect('https://github.com/$moved/releases/latest', 301),
+          'https://github.com/$moved/releases/latest': () =>
+              _redirect('https://github.com/$moved/releases/tag/v1.0.17'),
+          '$_page/releases/download/v1.0.17/$_exe': () => _redirect(
+            'https://github.com/$moved/releases/download/v1.0.17/$_exe',
+            301,
+          ),
+        });
+
+        expect(
+          (await request.checkForUpdate(installs: {_exe}))?['tag_name'],
+          'v1.0.17',
+        );
+      });
+    });
+  }
+
+  test('only the known names of the new owner are the app\'s own', () {
+    for (final other in [
+      'nurdevteam/other',
+      'nurdevteam2/nur-connect',
+      'nurdev/nur-connect',
+      'nurdevteam/nur-connect-mobile',
+    ]) {
+      expect(
+        isProductGitHubUri(
+          Uri.parse('https://github.com/$other/releases/tag/v9.9.9'),
+        ),
+        isFalse,
+        reason: other,
+      );
+    }
+  });
+
   group('the API', () {
     test('is asked by the repository id first', () async {
       _installed('1.0.14');

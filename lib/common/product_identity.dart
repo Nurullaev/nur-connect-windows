@@ -28,10 +28,15 @@ const productRepository = 'Nurullaev/nur-connect-windows';
 /// repository is renamed; the update checks ask the API by it first.
 const productRepositoryId = 1465836863;
 
-/// Every name the repository answers to on GitHub: its own and the one it
-/// may be renamed to. Update checks refuse a release or a redirect that
-/// lands on any other repository.
-const productRepositoryNames = {productRepository, 'Nurullaev/nur-connect'};
+/// Every name the repository answers to on GitHub: its own and the ones it
+/// may be renamed or transferred to. Update checks refuse a release or a
+/// redirect that lands on any other repository.
+const productRepositoryNames = {
+  productRepository,
+  'Nurullaev/nur-connect',
+  'nurdevteam/nur-connect-windows',
+  'nurdevteam/nur-connect',
+};
 const productWebsite = 'https://nurconnect.app';
 const productUserAgent = 'Nur-Connect-Windows';
 const productLockFile = 'NurConnect.lock';
