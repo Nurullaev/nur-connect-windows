@@ -198,16 +198,26 @@ List<String> _processRules(String app, SupportPlatform platform) {
 }
 
 /// Direct routing sends nothing through the VPN, so there is nothing to split.
-bool splitTunnelActive(SplitTunnelProps props, Mode mode) =>
-    props.enabled && mode != Mode.direct && splitTunnelApps(props).isNotEmpty;
+bool splitTunnelActive(
+  SplitTunnelProps props,
+  Mode mode, {
+  SupportPlatform? platform,
+}) =>
+    props.enabled &&
+    mode != Mode.direct &&
+    splitTunnelApps(props, platform: platform).isNotEmpty;
 
 /// Torrent clients go direct unless turned off. With only the picked programs
 /// on the VPN everything else, torrents included, is direct already, and a
 /// torrent client picked there stays on the VPN as the user asked.
-bool torrentDirectActive(SplitTunnelProps props, Mode mode) =>
+bool torrentDirectActive(
+  SplitTunnelProps props,
+  Mode mode, {
+  SupportPlatform? platform,
+}) =>
     props.torrentDirect &&
     mode != Mode.direct &&
-    !(splitTunnelActive(props, mode) &&
+    !(splitTunnelActive(props, mode, platform: platform) &&
         props.mode == SplitTunnelMode.onlySelected);
 
 /// Local sites go direct unless turned off, for the programs on the VPN too:
@@ -236,8 +246,8 @@ Mode splitTunnelCoreMode(SplitTunnelProps props, Mode mode) =>
   SupportPlatform? platform,
 }) {
   final target = platform ?? SupportPlatform.currentPlatform;
-  final split = splitTunnelActive(props, mode);
-  final torrents = torrentDirectActive(props, mode);
+  final split = splitTunnelActive(props, mode, platform: target);
+  final torrents = torrentDirectActive(props, mode, platform: target);
   final sites = directSitesActive(props, mode);
   if (!split && !torrents && !sites) {
     return (rules: const <String>[], replace: false);

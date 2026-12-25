@@ -272,6 +272,26 @@ void main() {
       ]);
     });
 
+    test('a name only another platform allows leaves nothing to split', () {
+      for (final mode in SplitTunnelMode.values) {
+        final props = SplitTunnelProps(
+          enabled: true,
+          mode: mode,
+          apps: const ['Helper (Renderer)'],
+          torrentDirect: false,
+          directSites: false,
+        );
+        expect(
+          splitTunnelRules(props, Mode.rule, platform: _windows).rules,
+          isEmpty,
+        );
+        expect(
+          splitTunnelRules(props, Mode.rule, platform: _macos).rules,
+          isNotEmpty,
+        );
+      }
+    });
+
     test('the bundle is the outermost one', () {
       expect(
         splitTunnelBundleName(
