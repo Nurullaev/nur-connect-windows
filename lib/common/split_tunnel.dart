@@ -55,6 +55,8 @@ const torrentDirectRules = [
 ];
 
 /// macOS process names are the executables inside .app bundles, not .exe files.
+/// The names catch a client started outside its bundle, the paths its helpers:
+/// WebTorrent downloads in one of them.
 const macosTorrentDirectRules = [
   'PROCESS-NAME,uTorrent,DIRECT',
   'PROCESS-NAME,uTorrent Neo,DIRECT',
@@ -69,6 +71,28 @@ const macosTorrentDirectRules = [
   'PROCESS-NAME,WebTorrent,DIRECT',
   'PROCESS-NAME,BiglyBT,DIRECT',
   'PROCESS-NAME,TorrServer,DIRECT',
+  'PROCESS-NAME-WILDCARD,TorrServer-*,DIRECT',
+  'PROCESS-NAME,qbittorrent-nox,DIRECT',
+  'PROCESS-NAME,rtorrent,DIRECT',
+  'PROCESS-NAME-WILDCARD,rqbit*,DIRECT',
+  'PROCESS-PATH-WILDCARD,*/uTorrent.app/*,DIRECT',
+  'PROCESS-PATH-WILDCARD,*/uTorrent Neo.app/*,DIRECT',
+  'PROCESS-PATH-WILDCARD,*/uTorrent Web.app/*,DIRECT',
+  'PROCESS-PATH-WILDCARD,*/BitTorrent.app/*,DIRECT',
+  'PROCESS-PATH-WILDCARD,*/BitTorrent Web.app/*,DIRECT',
+  'PROCESS-PATH-WILDCARD,*/qBittorrent.app/*,DIRECT',
+  'PROCESS-PATH-WILDCARD,*/Transmission.app/*,DIRECT',
+  'PROCESS-PATH-WILDCARD,*/Deluge.app/*,DIRECT',
+  'PROCESS-PATH-WILDCARD,*/WebTorrent.app/*,DIRECT',
+  'PROCESS-PATH-WILDCARD,*/BiglyBT.app/*,DIRECT',
+  'PROCESS-PATH-WILDCARD,*/TorrServer.app/*,DIRECT',
+  'PROCESS-PATH-WILDCARD,*/Vuze.app/*,DIRECT',
+  'PROCESS-PATH-WILDCARD,*/FrostWire.app/*,DIRECT',
+  'PROCESS-PATH-WILDCARD,*/Tribler.app/*,DIRECT',
+  'PROCESS-PATH-WILDCARD,*/BitComet.app/*,DIRECT',
+  'PROCESS-PATH-WILDCARD,*/BitLord.app/*,DIRECT',
+  'PROCESS-PATH-WILDCARD,*/MediaGet.app/*,DIRECT',
+  'PROCESS-PATH-WILDCARD,*/moose.app/*,DIRECT',
 ];
 
 List<String> torrentDirectRulesFor(SupportPlatform platform) =>
