@@ -6,6 +6,9 @@ import 'package:fl_clash/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yaml/yaml.dart';
 
+const _windows = SupportPlatform.Windows;
+const _macos = SupportPlatform.MacOS;
+
 const _two = SplitTunnelProps(
   enabled: true,
   apps: ['chrome.exe', 'Telegram.exe'],
@@ -31,7 +34,11 @@ void main() {
         '..',
         'x|y',
       ]) {
-        expect(splitTunnelAppName(bad), isNull, reason: bad);
+        expect(
+          splitTunnelAppName(bad, platform: _windows),
+          isNull,
+          reason: bad,
+        );
       }
     });
   });
@@ -66,7 +73,7 @@ void main() {
         (_two, Mode.direct),
         (const SplitTunnelProps(), Mode.direct),
       ]) {
-        final split = splitTunnelRules(props, mode);
+        final split = splitTunnelRules(props, mode, platform: _windows);
         expect(split.rules, isEmpty);
         expect(split.replace, isFalse);
         expect(splitTunnelKey(props, mode), '');
@@ -75,7 +82,7 @@ void main() {
     });
 
     test('only selected apps under global routing end on GLOBAL', () {
-      final split = splitTunnelRules(_two, Mode.global);
+      final split = splitTunnelRules(_two, Mode.global, platform: _windows);
       expect(split.rules, [
         'NOT,((OR,((PROCESS-NAME,chrome.exe),(PROCESS-NAME,Telegram.exe)))),DIRECT',
         directSitesRule,
@@ -87,7 +94,7 @@ void main() {
 
     test('a single selected app needs no OR', () {
       const props = SplitTunnelProps(enabled: true, apps: ['chrome.exe']);
-      expect(splitTunnelRules(props, Mode.rule).rules, [
+      expect(splitTunnelRules(props, Mode.rule, platform: _windows).rules, [
         'NOT,((PROCESS-NAME,chrome.exe)),DIRECT',
         directSitesRule,
       ]);
@@ -95,11 +102,11 @@ void main() {
 
     test('excepted apps go direct and rule routing keeps its rules', () {
       final props = _two.copyWith(mode: SplitTunnelMode.exceptSelected);
-      final split = splitTunnelRules(props, Mode.rule);
+      final split = splitTunnelRules(props, Mode.rule, platform: _windows);
       expect(split.rules, [
         'PROCESS-NAME,chrome.exe,DIRECT',
         'PROCESS-NAME,Telegram.exe,DIRECT',
-        ...torrentDirectRulesFor(SupportPlatform.currentPlatform),
+        ...torrentDirectRules,
         directSitesRule,
       ]);
       expect(split.replace, isFalse);
@@ -110,44 +117,46 @@ void main() {
       const props = SplitTunnelProps();
       expect(props.torrentDirect, isTrue);
       expect(props.directSites, isTrue);
-      final global = splitTunnelRules(props, Mode.global);
+      final global = splitTunnelRules(props, Mode.global, platform: _windows);
       expect(global.rules, [
-        ...torrentDirectRulesFor(SupportPlatform.currentPlatform),
+        ...torrentDirectRules,
         directSitesRule,
         'MATCH,GLOBAL',
       ]);
       expect(global.replace, isTrue);
       expect(splitTunnelCoreMode(props, Mode.global), Mode.rule);
-      final rule = splitTunnelRules(props, Mode.rule);
-      expect(rule.rules, [
-        ...torrentDirectRulesFor(SupportPlatform.currentPlatform),
-        directSitesRule,
-      ]);
+      final rule = splitTunnelRules(props, Mode.rule, platform: _windows);
+      expect(rule.rules, [...torrentDirectRules, directSitesRule]);
       expect(rule.replace, isFalse);
       expect(splitTunnelKey(props, Mode.global), isNotEmpty);
     });
 
     test('turned off, torrents leave only the local sites', () {
       const props = SplitTunnelProps(torrentDirect: false);
-      expect(splitTunnelRules(props, Mode.global).rules, [
+      expect(splitTunnelRules(props, Mode.global, platform: _windows).rules, [
         directSitesRule,
         'MATCH,GLOBAL',
       ]);
-      expect(splitTunnelRules(props, Mode.rule).rules, [directSitesRule]);
+      expect(splitTunnelRules(props, Mode.rule, platform: _windows).rules, [
+        directSitesRule,
+      ]);
       expect(splitTunnelCoreMode(props, Mode.global), Mode.rule);
     });
 
     test('turned off, local sites leave only the torrents', () {
       const props = SplitTunnelProps(directSites: false);
       expect(
-        splitTunnelRules(props, Mode.rule).rules,
-        torrentDirectRulesFor(SupportPlatform.currentPlatform),
+        splitTunnelRules(props, Mode.rule, platform: _windows).rules,
+        torrentDirectRules,
       );
     });
 
     test('both turned off add nothing', () {
       const props = SplitTunnelProps(torrentDirect: false, directSites: false);
-      expect(splitTunnelRules(props, Mode.global).rules, isEmpty);
+      expect(
+        splitTunnelRules(props, Mode.global, platform: _windows).rules,
+        isEmpty,
+      );
       expect(splitTunnelCoreMode(props, Mode.global), Mode.global);
       expect(splitTunnelKey(props, Mode.global), '');
     });
@@ -156,7 +165,7 @@ void main() {
       // Everything unpicked is direct already; a picked torrent client
       // stays on the VPN as asked. Local sites skip it for picked programs.
       const props = SplitTunnelProps(enabled: true, apps: ['qbittorrent.exe']);
-      expect(splitTunnelRules(props, Mode.rule).rules, [
+      expect(splitTunnelRules(props, Mode.rule, platform: _windows).rules, [
         'NOT,((PROCESS-NAME,qbittorrent.exe)),DIRECT',
         directSitesRule,
       ]);
@@ -205,14 +214,117 @@ void main() {
     });
   });
 
+  group('macOS apps', () {
+    List<String> rules(List<String> apps, SplitTunnelMode mode) =>
+        splitTunnelRules(
+          SplitTunnelProps(
+            enabled: true,
+            mode: mode,
+            apps: apps,
+            torrentDirect: false,
+            directSites: false,
+          ),
+          Mode.rule,
+          platform: _macos,
+        ).rules;
+
+    test('a picked bundle covers every process inside it', () {
+      expect(rules(['Termius.app'], SplitTunnelMode.exceptSelected), [
+        'PROCESS-PATH-WILDCARD,*/Termius.app/*,DIRECT',
+      ]);
+      expect(rules(['Termius.app'], SplitTunnelMode.onlySelected), [
+        'NOT,((PROCESS-PATH-WILDCARD,*/Termius.app/*)),DIRECT',
+      ]);
+    });
+
+    test('a name saved by an earlier version covers its bundle too', () {
+      expect(rules(['Termius'], SplitTunnelMode.exceptSelected), [
+        'PROCESS-NAME,Termius,DIRECT',
+        'PROCESS-PATH-WILDCARD,*/Termius.app/*,DIRECT',
+      ]);
+      expect(rules(['Termius'], SplitTunnelMode.onlySelected), [
+        'NOT,((OR,((PROCESS-NAME,Termius),(PROCESS-PATH-WILDCARD,*/Termius.app/*)))),DIRECT',
+      ]);
+    });
+
+    test('parentheses in a name never reach the rule line', () {
+      expect(rules(['Helper (Renderer)'], SplitTunnelMode.exceptSelected), [
+        'PROCESS-NAME-WILDCARD,Helper ?Renderer?,DIRECT',
+        'PROCESS-PATH-WILDCARD,*/Helper ?Renderer?.app/*,DIRECT',
+      ]);
+      expect(rules(['App (Beta).app'], SplitTunnelMode.exceptSelected), [
+        'PROCESS-PATH-WILDCARD,*/App ?Beta?.app/*,DIRECT',
+      ]);
+      expect(splitTunnelAppName('a,b', platform: _macos), isNull);
+      expect(splitTunnelAppName('a*b', platform: _macos), isNull);
+    });
+
+    test('Windows rules name the file alone', () {
+      const props = SplitTunnelProps(
+        enabled: true,
+        mode: SplitTunnelMode.exceptSelected,
+        apps: ['chrome.exe', 'Termius Helper (Renderer).exe'],
+        torrentDirect: false,
+        directSites: false,
+      );
+      expect(splitTunnelRules(props, Mode.rule, platform: _windows).rules, [
+        'PROCESS-NAME,chrome.exe,DIRECT',
+      ]);
+    });
+
+    test('the bundle is the outermost one', () {
+      expect(
+        splitTunnelBundleName(
+          '/Applications/Termius.app/Contents/Frameworks/'
+          'Termius Helper (Renderer).app/Contents/MacOS/'
+          'Termius Helper (Renderer)',
+        ),
+        'Termius.app',
+      );
+      expect(splitTunnelBundleName('/opt/homebrew/bin/node'), isNull);
+      expect(splitTunnelBundleName('/tmp/.app/x'), isNull);
+    });
+
+    test('a picked file is stored as its bundle or its name', () {
+      expect(
+        splitTunnelPickedName('/Applications/Termius.app/', platform: _macos),
+        'Termius.app',
+      );
+      expect(splitTunnelPickedName('/usr/bin/ssh', platform: _macos), 'ssh');
+      expect(
+        splitTunnelPickedName(r'C:\Apps\chrome.exe', platform: _windows),
+        'chrome.exe',
+      );
+    });
+
+    test('a bare name already covers its bundle', () {
+      expect(
+        splitTunnelCovers(['termius'], 'Termius.app', platform: _macos),
+        isTrue,
+      );
+      // Its helpers' names do not: the bundle still has to be offered.
+      expect(
+        splitTunnelCovers(['Termius Helper'], 'Termius.app', platform: _macos),
+        isFalse,
+      );
+      expect(
+        splitTunnelCovers(['termius'], 'Termius.app', platform: _windows),
+        isFalse,
+      );
+    });
+  });
+
   test('props read back from JSON, an unknown mode falling back', () {
-    final json = jsonDecode(
-      jsonEncode(const NetworkProps(splitTunnel: _two)),
-    ) as Map<String, Object?>;
+    final json =
+        jsonDecode(jsonEncode(const NetworkProps(splitTunnel: _two)))
+            as Map<String, Object?>;
     expect(NetworkProps.fromJson(json).splitTunnel, _two);
     expect(
-      SplitTunnelProps.fromJson({'enabled': true, 'mode': 'later', 'apps': []})
-          .mode,
+      SplitTunnelProps.fromJson({
+        'enabled': true,
+        'mode': 'later',
+        'apps': [],
+      }).mode,
       SplitTunnelMode.onlySelected,
     );
     expect(NetworkProps.fromJson({}).splitTunnel, const SplitTunnelProps());
@@ -225,18 +337,18 @@ void main() {
       }).torrentDirect,
       isTrue,
     );
-    final off = jsonDecode(
-      jsonEncode(const SplitTunnelProps(torrentDirect: false)),
-    ) as Map<String, Object?>;
+    final off =
+        jsonDecode(jsonEncode(const SplitTunnelProps(torrentDirect: false)))
+            as Map<String, Object?>;
     expect(SplitTunnelProps.fromJson(off).torrentDirect, isFalse);
     // Settings saved before the local sites switch have no key: on after it.
     expect(
       SplitTunnelProps.fromJson({'torrentDirect': false}).directSites,
       isTrue,
     );
-    final sitesOff = jsonDecode(
-      jsonEncode(const SplitTunnelProps(directSites: false)),
-    ) as Map<String, Object?>;
+    final sitesOff =
+        jsonDecode(jsonEncode(const SplitTunnelProps(directSites: false)))
+            as Map<String, Object?>;
     expect(SplitTunnelProps.fromJson(sitesOff).directSites, isFalse);
   });
 
@@ -277,7 +389,7 @@ void main() {
     });
 
     test('replacing rules leaves only the split tunnel', () async {
-      final split = splitTunnelRules(_two, Mode.global);
+      final split = splitTunnelRules(_two, Mode.global, platform: _windows);
       final result = await makeRealProfileTask(
         (await state(sites: true)).copyWith(
           realPatchConfig: const PatchClashConfig(mode: Mode.rule),
@@ -294,6 +406,7 @@ void main() {
       final split = splitTunnelRules(
         _two.copyWith(mode: SplitTunnelMode.exceptSelected),
         Mode.rule,
+        platform: _windows,
       );
       final result = await makeRealProfileTask(
         (await state()).copyWith(
@@ -304,14 +417,18 @@ void main() {
       expect((loadYaml(result.yaml) as YamlMap)['rules'], [
         'PROCESS-NAME,chrome.exe,DIRECT',
         'PROCESS-NAME,Telegram.exe,DIRECT',
-        ...torrentDirectRulesFor(SupportPlatform.currentPlatform),
+        ...torrentDirectRules,
         'DOMAIN,existing.example,DIRECT',
         'MATCH,Servers',
       ]);
     });
 
     test('global routing carries the torrent rules ahead of GLOBAL', () async {
-      final split = splitTunnelRules(const SplitTunnelProps(), Mode.global);
+      final split = splitTunnelRules(
+        const SplitTunnelProps(),
+        Mode.global,
+        platform: _windows,
+      );
       final result = await makeRealProfileTask(
         (await state()).copyWith(
           realPatchConfig: const PatchClashConfig(mode: Mode.rule),
@@ -320,14 +437,8 @@ void main() {
         ),
       );
       final rules = (loadYaml(result.yaml) as YamlMap)['rules'] as YamlList;
-      expect(
-        rules.first,
-        torrentDirectRulesFor(SupportPlatform.currentPlatform).first,
-      );
-      expect(
-        rules,
-        contains(torrentDirectRulesFor(SupportPlatform.currentPlatform).last),
-      );
+      expect(rules.first, torrentDirectRules.first);
+      expect(rules, contains(torrentDirectRules.last));
       expect(rules.last, 'MATCH,GLOBAL');
       expect(rules, isNot(contains('DOMAIN,existing.example,DIRECT')));
       // This profile has no local sites rule set, so nothing names it.
@@ -335,18 +446,24 @@ void main() {
     });
 
     test('a subscription with the local sites keeps their rule', () async {
-      final global = splitTunnelRules(const SplitTunnelProps(), Mode.global);
-      final globalConfig = loadYaml(
-        (await makeRealProfileTask(
-          (await state(sites: true)).copyWith(
-            realPatchConfig: const PatchClashConfig(mode: Mode.rule),
-            splitTunnelRules: global.rules,
-            splitTunnelReplace: global.replace,
-          ),
-        )).yaml,
-      ) as YamlMap;
+      final global = splitTunnelRules(
+        const SplitTunnelProps(),
+        Mode.global,
+        platform: _windows,
+      );
+      final globalConfig =
+          loadYaml(
+                (await makeRealProfileTask(
+                  (await state(sites: true)).copyWith(
+                    realPatchConfig: const PatchClashConfig(mode: Mode.rule),
+                    splitTunnelRules: global.rules,
+                    splitTunnelReplace: global.replace,
+                  ),
+                )).yaml,
+              )
+              as YamlMap;
       expect(globalConfig['rules'], [
-        ...torrentDirectRulesFor(SupportPlatform.currentPlatform),
+        ...torrentDirectRules,
         directSitesRule,
         'MATCH,GLOBAL',
       ]);
@@ -358,15 +475,18 @@ void main() {
       final rule = splitTunnelRules(
         const SplitTunnelProps(torrentDirect: false),
         Mode.rule,
+        platform: _windows,
       );
-      final ruleConfig = loadYaml(
-        (await makeRealProfileTask(
-          (await state(sites: true)).copyWith(
-            splitTunnelRules: rule.rules,
-            splitTunnelReplace: rule.replace,
-          ),
-        )).yaml,
-      ) as YamlMap;
+      final ruleConfig =
+          loadYaml(
+                (await makeRealProfileTask(
+                  (await state(sites: true)).copyWith(
+                    splitTunnelRules: rule.rules,
+                    splitTunnelReplace: rule.replace,
+                  ),
+                )).yaml,
+              )
+              as YamlMap;
       expect(ruleConfig['rules'], [
         directSitesRule,
         'DOMAIN,existing.example,DIRECT',
@@ -378,6 +498,7 @@ void main() {
       final split = splitTunnelRules(
         const SplitTunnelProps(torrentDirect: false),
         Mode.global,
+        platform: _windows,
       );
       final result = await makeRealProfileTask(
         (await state()).copyWith(

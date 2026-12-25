@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
@@ -9,14 +11,20 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/test_app.dart';
 
-TrackerInfo _connection(String id, String process) => TrackerInfo(
-  id: id,
-  start: DateTime.utc(2026),
-  metadata: Metadata(network: 'tcp', host: 'example.com', process: process),
-  chains: const ['DIRECT'],
-  rule: 'MATCH',
-  rulePayload: '',
-);
+TrackerInfo _connection(String id, String process, [String path = '']) =>
+    TrackerInfo(
+      id: id,
+      start: DateTime.utc(2026),
+      metadata: Metadata(
+        network: 'tcp',
+        host: 'example.com',
+        process: process,
+        processPath: path,
+      ),
+      chains: const ['DIRECT'],
+      rule: 'MATCH',
+      rulePayload: '',
+    );
 
 void main() {
   Future<ProviderContainer> pump(
@@ -94,6 +102,44 @@ void main() {
     expect(read(container).apps, ['steam.exe', 'chrome.exe']);
     expect(find.byKey(const ValueKey('split-tunnel-app-chrome.exe')), findsOne);
   });
+
+  testWidgets('a macOS helper is offered as the app it belongs to', (
+    tester,
+  ) async {
+    const inside = '/Applications/Termius.app/Contents';
+    final container = await pump(
+      tester,
+      props: const SplitTunnelProps(enabled: true, apps: ['Mail']),
+      connections: [
+        _connection('1', 'Termius', '$inside/MacOS/Termius'),
+        _connection(
+          '2',
+          'Termius Helper (Renderer)',
+          '$inside/Frameworks/Termius Helper (Renderer).app/Contents/MacOS/'
+              'Termius Helper (Renderer)',
+        ),
+        _connection('3', 'Mail', '/System/Applications/Mail.app/Contents/x'),
+        _connection('4', 'node', '/opt/homebrew/bin/node'),
+      ],
+    );
+    expect(find.textContaining('.exe'), findsNothing);
+    final running = find.byKey(const ValueKey('split-tunnel-add-running'));
+    await tester.ensureVisible(running);
+    await tester.tap(running);
+    await tester.pumpAndSettle();
+    for (final hidden in ['Mail.app', 'Termius', 'Termius Helper (Renderer)']) {
+      expect(
+        find.byKey(ValueKey('split-tunnel-running-$hidden')),
+        findsNothing,
+      );
+    }
+    expect(find.byKey(const ValueKey('split-tunnel-running-node')), findsOne);
+    await tester.tap(
+      find.byKey(const ValueKey('split-tunnel-running-Termius.app')),
+    );
+    await tester.pumpAndSettle();
+    expect(read(container).apps, ['Mail', 'Termius.app']);
+  }, skip: !Platform.isMacOS);
 
   testWidgets('a program leaves the list with its delete button', (
     tester,

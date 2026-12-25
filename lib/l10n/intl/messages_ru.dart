@@ -2071,6 +2071,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "splitTunnelAppsHint": MessageLookupByLibrary.simpleMessage(
       "Некоторые программы запускают несколько процессов, например Discord или Steam: добавьте каждый их .exe.",
     ),
+    "splitTunnelAppsHintMacos": MessageLookupByLibrary.simpleMessage(
+      "Приложение учитывается целиком, вместе со вспомогательными процессами. После добавления перезапустите его.",
+    ),
     "splitTunnelDesc": MessageLookupByLibrary.simpleMessage(
       "Программа выбирается по имени файла и целиком: браузер идёт через VPN полностью или не идёт вовсе. В режиме прокси действует только на программы, которые используют системный прокси.",
     ),

@@ -1101,6 +1101,7 @@
   "splitTunnelNoConnections": "활성 연결이 있는 프로그램이 없습니다. 연결하고 프로그램을 연 뒤 다시 시도하세요.",
   "splitTunnelEmptyHint": "프로그램을 추가하세요. 목록이 비어 있는 동안에는 모든 트래픽이 평소대로 흐릅니다.",
   "splitTunnelAppsHint": "Discord나 Steam처럼 여러 프로세스를 실행하는 앱이 있습니다. 각 .exe 파일을 추가하세요.",
+  "splitTunnelAppsHintMacos": "앱은 보조 프로세스까지 통째로 적용됩니다. 추가한 후 앱을 다시 시작하세요.",
   "splitTunnelOff": "꺼짐",
   "splitTunnelNoApps": "켜짐, 아직 프로그램 없음",
   "torrentDirect": "토렌트 클라이언트는 VPN 우회",

@@ -1101,6 +1101,7 @@
   "splitTunnelNoConnections": "No programs have active connections. Connect, open the program and try again.",
   "splitTunnelEmptyHint": "Add programs. While the list is empty, all traffic goes as usual.",
   "splitTunnelAppsHint": "Some apps run several processes, such as Discord or Steam: add each of their .exe files.",
+  "splitTunnelAppsHintMacos": "An app is matched as a whole, together with its helper processes. Restart the app after adding it.",
   "splitTunnelOff": "Off",
   "splitTunnelNoApps": "On, no programs yet",
   "torrentDirect": "Torrent clients bypass the VPN",

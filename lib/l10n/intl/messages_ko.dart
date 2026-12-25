@@ -1668,6 +1668,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "splitTunnelAppsHint": MessageLookupByLibrary.simpleMessage(
       "Discord나 Steam처럼 여러 프로세스를 실행하는 앱이 있습니다. 각 .exe 파일을 추가하세요.",
     ),
+    "splitTunnelAppsHintMacos": MessageLookupByLibrary.simpleMessage(
+      "앱은 보조 프로세스까지 통째로 적용됩니다. 추가한 후 앱을 다시 시작하세요.",
+    ),
     "splitTunnelDesc": MessageLookupByLibrary.simpleMessage(
       "프로그램은 파일 이름으로 통째로 선택됩니다. 브라우저는 전체가 VPN을 거치거나 전혀 거치지 않습니다. 프록시 모드에서는 시스템 프록시를 쓰는 프로그램에만 적용됩니다.",
     ),

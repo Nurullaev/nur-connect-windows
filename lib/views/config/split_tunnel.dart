@@ -29,8 +29,7 @@ void _update(
 /// Adds [name] once: Windows file names ignore case.
 void _add(WidgetRef ref, String name) {
   _update(ref, (props) {
-    final taken = {for (final app in props.apps) app.toLowerCase()};
-    if (taken.contains(name.toLowerCase())) return props;
+    if (splitTunnelCovers(props.apps, name)) return props;
     return props.copyWith(apps: [...props.apps, name]);
   });
 }
@@ -87,9 +86,7 @@ class SplitTunnelView extends ConsumerWidget {
       silence: false,
     );
     if (file == null) return;
-    final name = await globalState.safeRun(
-      () => splitTunnelExecutable(file.path ?? file.name),
-    );
+    final name = splitTunnelPickedName(file.path ?? file.name);
     if (name != null) _add(ref, name);
   }
 
@@ -117,18 +114,15 @@ class SplitTunnelView extends ConsumerWidget {
     final reader =
         connectionsReader ?? ref.read(coreHandlerProvider).getConnections;
     final infos = await globalState.safeRun(reader) ?? const <TrackerInfo>[];
-    final taken = {
-      for (final app in ref.read(networkSettingProvider).splitTunnel.apps)
-        app.toLowerCase(),
-    };
+    final taken = ref.read(networkSettingProvider).splitTunnel.apps;
     final names = <String, String>{};
     for (final info in infos) {
-      final name = splitTunnelAppName(
-        info.metadata.process.isNotEmpty
-            ? info.metadata.process
-            : info.metadata.processPath,
-      );
-      if (name == null || taken.contains(name.toLowerCase())) continue;
+      final Metadata(:process, :processPath) = info.metadata;
+      final bundle = system.isMacOS ? splitTunnelBundleName(processPath) : null;
+      final name =
+          bundle ??
+          splitTunnelAppName(process.isNotEmpty ? process : processPath);
+      if (name == null || splitTunnelCovers(taken, name)) continue;
       names.putIfAbsent(name.toLowerCase(), () => name);
     }
     final sorted = names.values.toList()
@@ -262,6 +256,8 @@ class SplitTunnelView extends ConsumerWidget {
             ],
             footer: apps.isEmpty
                 ? l10n.splitTunnelEmptyHint
+                : system.isMacOS
+                ? l10n.splitTunnelAppsHintMacos
                 : l10n.splitTunnelAppsHint,
           ),
         ],

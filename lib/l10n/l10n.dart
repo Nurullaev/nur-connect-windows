@@ -9336,6 +9336,16 @@ class AppLocalizations {
     );
   }
 
+  /// `An app is matched as a whole, together with its helper processes. Restart the app after adding it.`
+  String get splitTunnelAppsHintMacos {
+    return Intl.message(
+      'An app is matched as a whole, together with its helper processes. Restart the app after adding it.',
+      name: 'splitTunnelAppsHintMacos',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Off`
   String get splitTunnelOff {
     return Intl.message('Off', name: 'splitTunnelOff', desc: '', args: []);

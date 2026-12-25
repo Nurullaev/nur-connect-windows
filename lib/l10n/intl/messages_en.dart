@@ -1980,6 +1980,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "splitTunnelAppsHint": MessageLookupByLibrary.simpleMessage(
       "Some apps run several processes, such as Discord or Steam: add each of their .exe files.",
     ),
+    "splitTunnelAppsHintMacos": MessageLookupByLibrary.simpleMessage(
+      "An app is matched as a whole, together with its helper processes. Restart the app after adding it.",
+    ),
     "splitTunnelDesc": MessageLookupByLibrary.simpleMessage(
       "A program is matched by its file name and as a whole: a browser goes through VPN entirely or not at all. In proxy mode it affects only programs that use the system proxy.",
     ),

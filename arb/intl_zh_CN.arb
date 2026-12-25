@@ -1101,6 +1101,7 @@
   "splitTunnelNoConnections": "没有正在连接的程序。请先连接，打开程序后再试。",
   "splitTunnelEmptyHint": "请添加程序。列表为空时，所有流量照常走。",
   "splitTunnelAppsHint": "有些应用会运行多个进程，例如 Discord 或 Steam：请添加它们的每个 .exe 文件。",
+  "splitTunnelAppsHintMacos": "应用会作为整体匹配，包括其辅助进程。添加后请重新启动该应用。",
   "splitTunnelOff": "已关闭",
   "splitTunnelNoApps": "已开启，尚未添加程序",
   "torrentDirect": "种子客户端不走 VPN",

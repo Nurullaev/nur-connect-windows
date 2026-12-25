@@ -1,10 +1,16 @@
-import 'dart:io';
-
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 
 /// What a rule line or a Windows file name cannot carry.
 final _unsafe = RegExp(r'[,()\\/:*?"<>|\x00-\x1f]');
+
+/// macOS helpers are named like `Termius Helper (Renderer)`, so there the
+/// parentheses stay and [_processRules] keeps them out of the rule line.
+final _unsafeMacos = RegExp(r'[,\\/:*?"<>|\x00-\x1f]');
+
+final _parentheses = RegExp('[()]');
+
+const _bundleSuffix = '.app';
 
 final _separators = RegExp(r'[\\/]');
 
@@ -70,28 +76,29 @@ List<String> torrentDirectRulesFor(SupportPlatform platform) =>
     ? macosTorrentDirectRules
     : torrentDirectRules;
 
-/// A Finder app package names its actual executable in CFBundleExecutable.
-/// Never register the bundle's display name as a process rule.
-Future<String?> splitTunnelExecutable(String path) async {
-  if (!Platform.isMacOS || !path.toLowerCase().endsWith('.app')) {
-    return splitTunnelAppName(path);
+/// What the split tunnel stores for a picked file: the executable's name, or
+/// on macOS the bundle's own, such as `Termius.app`, whose rule covers every
+/// process inside it.
+String? splitTunnelPickedName(String path, {SupportPlatform? platform}) =>
+    (platform ?? SupportPlatform.currentPlatform) == SupportPlatform.MacOS
+    ? splitTunnelBundleName(path) ??
+          splitTunnelAppName(path, platform: SupportPlatform.MacOS)
+    : splitTunnelAppName(path, platform: platform);
+
+/// The outermost .app bundle in a macOS [path], or null outside of one.
+/// Helpers are bundles of their own inside the app the user knows.
+String? splitTunnelBundleName(String path) {
+  for (final part in path.split('/')) {
+    if (_isBundle(part)) {
+      return splitTunnelAppName(part, platform: SupportPlatform.MacOS);
+    }
   }
-  final result = await Process.run('/usr/bin/plutil', [
-    '-extract',
-    'CFBundleExecutable',
-    'raw',
-    '-o',
-    '-',
-    '$path/Contents/Info.plist',
-  ]);
-  if (result.exitCode != 0) return null;
-  final raw = (result.stdout as String).trim();
-  final name = splitTunnelAppName(raw);
-  if (name != raw || !File('$path/Contents/MacOS/$name').existsSync()) {
-    return null;
-  }
-  return name;
+  return null;
 }
+
+bool _isBundle(String name) =>
+    name.length > _bundleSuffix.length &&
+    name.toLowerCase().endsWith(_bundleSuffix);
 
 /// The rule set the provider's subscription carries for sites that work
 /// better without the VPN: banks, state services, marketplaces. The provider
@@ -104,26 +111,65 @@ const directSitesRule = 'RULE-SET,$directSitesProvider,DIRECT';
 
 /// The file name a split tunnel matches, from a path or a typed name, or null
 /// when nothing a rule can carry is left.
-String? splitTunnelAppName(String input) {
+String? splitTunnelAppName(String input, {SupportPlatform? platform}) {
+  final unsafe =
+      (platform ?? SupportPlatform.currentPlatform) == SupportPlatform.MacOS
+      ? _unsafeMacos
+      : _unsafe;
   final name = input.trim().split(_separators).last.trim();
   if (name.isEmpty ||
       name.length > 255 ||
       name == '.' ||
       name == '..' ||
-      _unsafe.hasMatch(name)) {
+      unsafe.hasMatch(name)) {
     return null;
   }
   return name;
 }
 
 /// The programs [props] names, each once: Windows file names ignore case.
-List<String> splitTunnelApps(SplitTunnelProps props) {
+List<String> splitTunnelApps(
+  SplitTunnelProps props, {
+  SupportPlatform? platform,
+}) {
   final seen = <String>{};
   return [
     for (final raw in props.apps)
-      if (splitTunnelAppName(raw) case final name?
+      if (splitTunnelAppName(raw, platform: platform) case final name?
           when seen.add(name.toLowerCase()))
         name,
+  ];
+}
+
+/// Whether [name] is in [apps] already, or on macOS its bundle is through the
+/// executable's name: `Termius` covers `Termius.app`, see [_processRules].
+bool splitTunnelCovers(
+  Iterable<String> apps,
+  String name, {
+  SupportPlatform? platform,
+}) {
+  final taken = {for (final app in apps) app.toLowerCase()};
+  final key = name.toLowerCase();
+  if (taken.contains(key)) return true;
+  return (platform ?? SupportPlatform.currentPlatform) ==
+          SupportPlatform.MacOS &&
+      _isBundle(key) &&
+      taken.contains(key.substring(0, key.length - _bundleSuffix.length));
+}
+
+/// The conditions that match [app], without a target.
+///
+/// A macOS app often leaves its connections to helpers inside the bundle, so
+/// the bundle is matched by path. A bare name, typed or saved before 1.0.16,
+/// matches its process and the bundle of the same name. Parentheses would
+/// break the Core's OR and NOT rules, and `?` stands for any one character.
+List<String> _processRules(String app, SupportPlatform platform) {
+  if (platform != SupportPlatform.MacOS) return ['PROCESS-NAME,$app'];
+  final pattern = app.replaceAll(_parentheses, '?');
+  if (_isBundle(app)) return ['PROCESS-PATH-WILDCARD,*/$pattern/*'];
+  return [
+    pattern == app ? 'PROCESS-NAME,$app' : 'PROCESS-NAME-WILDCARD,$pattern',
+    'PROCESS-PATH-WILDCARD,*/$pattern$_bundleSuffix/*',
   ];
 }
 
@@ -162,28 +208,34 @@ Mode splitTunnelCoreMode(SplitTunnelProps props, Mode mode) =>
 /// building the profile drops it when the subscription lacks its rule set.
 ({List<String> rules, bool replace}) splitTunnelRules(
   SplitTunnelProps props,
-  Mode mode,
-) {
+  Mode mode, {
+  SupportPlatform? platform,
+}) {
+  final target = platform ?? SupportPlatform.currentPlatform;
   final split = splitTunnelActive(props, mode);
   final torrents = torrentDirectActive(props, mode);
   final sites = directSitesActive(props, mode);
   if (!split && !torrents && !sites) {
     return (rules: const <String>[], replace: false);
   }
-  final apps = split ? splitTunnelApps(props) : const <String>[];
+  final apps = [
+    if (split)
+      for (final app in splitTunnelApps(props, platform: target))
+        ..._processRules(app, target),
+  ];
   final head = [
     if (split)
       ...switch (props.mode) {
         SplitTunnelMode.onlySelected => [
           apps.length == 1
-              ? 'NOT,((PROCESS-NAME,${apps.single})),DIRECT'
-              : 'NOT,((OR,(${apps.map((app) => '(PROCESS-NAME,$app)').join(',')}))),DIRECT',
+              ? 'NOT,((${apps.single})),DIRECT'
+              : 'NOT,((OR,(${apps.map((app) => '($app)').join(',')}))),DIRECT',
         ],
         SplitTunnelMode.exceptSelected => [
-          for (final app in apps) 'PROCESS-NAME,$app,DIRECT',
+          for (final app in apps) '$app,DIRECT',
         ],
       },
-    if (torrents) ...torrentDirectRulesFor(SupportPlatform.currentPlatform),
+    if (torrents) ...torrentDirectRulesFor(target),
     if (sites) directSitesRule,
   ];
   final replace = mode == Mode.global;

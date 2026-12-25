@@ -1544,6 +1544,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "splitTunnelAppsHint": MessageLookupByLibrary.simpleMessage(
       "有些应用会运行多个进程，例如 Discord 或 Steam：请添加它们的每个 .exe 文件。",
     ),
+    "splitTunnelAppsHintMacos": MessageLookupByLibrary.simpleMessage(
+      "应用会作为整体匹配，包括其辅助进程。添加后请重新启动该应用。",
+    ),
     "splitTunnelDesc": MessageLookupByLibrary.simpleMessage(
       "程序按文件名整体匹配：浏览器要么整个走 VPN，要么完全不走。在代理模式下，只对使用系统代理的程序生效。",
     ),

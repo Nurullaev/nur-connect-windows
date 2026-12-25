@@ -1101,6 +1101,7 @@
   "splitTunnelNoConnections": "Aucun programme n’a de connexion active. Connectez-vous, ouvrez le programme et réessayez.",
   "splitTunnelEmptyHint": "Ajoutez des programmes. Tant que la liste est vide, tout le trafic passe comme d’habitude.",
   "splitTunnelAppsHint": "Certaines apps lancent plusieurs processus, comme Discord ou Steam : ajoutez chacun de leurs fichiers .exe.",
+  "splitTunnelAppsHintMacos": "L’app est prise en compte en entier, avec ses processus auxiliaires. Redémarrez-la après l’ajout.",
   "splitTunnelOff": "Désactivé",
   "splitTunnelNoApps": "Activé, aucun programme pour l’instant",
   "torrentDirect": "Clients torrent sans VPN",
