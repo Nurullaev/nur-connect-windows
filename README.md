@@ -16,22 +16,26 @@
 
 ## Скачать
 
-**Выпуск 1.0.15** (19 декабря 2026 г.) · исходники [`1.0.15+28`](https://github.com/Nurullaev/nur-connect-windows/blob/1fe3f3092ee25b61b9af455a7f9df914da7cb314/pubspec.yaml).
-В таблице — файлы именно этого опубликованного выпуска.
+**Выпуск 1.0.16** (26 декабря 2026 г.) для Windows и Android · исходники [`1.0.16+29`](https://github.com/Nurullaev/nur-connect-windows/blob/0268931d6ddcab638c8c400c9f3eac37e878b19a/pubspec.yaml).
+Для macOS пока доступна версия 1.0.15, файл 1.0.16 добавим позже.
 
 | Платформа | Требования | Файл |
 | --- | --- | --- |
-| Windows | 10 и 11 · x64 | [Установщик EXE](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.15/NurConnect-windows-amd64-setup.exe) · [Переносимая версия ZIP](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.15/NurConnect-windows-amd64.zip) |
+| Windows | 10 и 11 · x64 | [Установщик EXE](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.16/NurConnect-windows-amd64-setup.exe) · [Переносимая версия ZIP](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.16/NurConnect-windows-amd64.zip) |
 | macOS | 13 и новее · Intel и Apple Silicon | [Универсальный DMG](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.15/NurConnect-macos-universal.dmg) |
-| Android · Nur Connect M | 7 и новее · ARM64 | [APK](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.15/NurConnect-M-android-arm64-v8a.apk) |
+| Android · Nur Connect M | 7 и новее · ARM64 | [APK](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.16/NurConnect-M-android-arm64-v8a.apk) |
 
-[Изменения и SHA-256 выпуска 1.0.15](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.15) · [Последний выпуск](https://github.com/Nurullaev/nur-connect-windows/releases/latest)
+[Изменения и SHA-256 выпуска 1.0.16](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.16) · [Последний выпуск](https://github.com/Nurullaev/nur-connect-windows/releases/latest)
 
 - **Windows.** Установщик пока без цифровой подписи. Возможно предупреждение SmartScreen.
 - **macOS.** Версия 1.0.15 без подписи Developer ID и нотарификации Apple. См. [инструкцию для первого запуска](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.15).
 - **Android.** При установке APK система может запросить разрешение на установку из выбранного источника.
 
 Для подключения нужна ссылка на подписку с поддержкой Mihomo. С версии 1.0.12 статус «Работает только прокси» означает, что через локальный прокси идут только программы, настроенные на него. В Windows приложение учитывает масштаб экрана и возвращает прежние настройки системного прокси после отключения.
+
+### Что изменилось в 1.0.16
+
+- **Windows и Android.** Техническое обновление проверки новых версий. Установите его, чтобы и дальше получать обновления.
 
 ### Что изменилось в 1.0.15
 

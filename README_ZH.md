@@ -8,22 +8,26 @@
 
 ## 下载
 
-**1.0.15 正式版**（2026 年 12 月 19 日）· 源代码版本 [`1.0.15+28`](https://github.com/Nurullaev/nur-connect-windows/blob/1fe3f3092ee25b61b9af455a7f9df914da7cb314/pubspec.yaml)。
-下表链接均指向此已发布版本的文件。
+**1.0.16 正式版**（2026 年 12 月 26 日），适用于 Windows 和 Android · 源代码版本 [`1.0.16+29`](https://github.com/Nurullaev/nur-connect-windows/blob/0268931d6ddcab638c8c400c9f3eac37e878b19a/pubspec.yaml)。
+macOS 目前仍为 1.0.15 版，1.0.16 版文件将稍后提供。
 
 | 平台 | 系统要求 | 文件 |
 | --- | --- | --- |
-| Windows | 10 和 11 · x64 | [EXE 安装程序](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.15/NurConnect-windows-amd64-setup.exe) · [ZIP 便携版](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.15/NurConnect-windows-amd64.zip) |
+| Windows | 10 和 11 · x64 | [EXE 安装程序](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.16/NurConnect-windows-amd64-setup.exe) · [ZIP 便携版](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.16/NurConnect-windows-amd64.zip) |
 | macOS | 13 及以上 · Intel 和 Apple Silicon | [通用版 DMG](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.15/NurConnect-macos-universal.dmg) |
-| Android · Nur Connect M | 7 及以上 · ARM64 | [APK](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.15/NurConnect-M-android-arm64-v8a.apk) |
+| Android · Nur Connect M | 7 及以上 · ARM64 | [APK](https://github.com/Nurullaev/nur-connect-windows/releases/download/v1.0.16/NurConnect-M-android-arm64-v8a.apk) |
 
-[1.0.15 更新说明和 SHA-256 校验值](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.15) · [最新版本](https://github.com/Nurullaev/nur-connect-windows/releases/latest)
+[1.0.16 更新说明和 SHA-256 校验值](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.16) · [最新版本](https://github.com/Nurullaev/nur-connect-windows/releases/latest)
 
 - **Windows** 安装程序尚未签名，可能会出现 SmartScreen 提示。
 - **macOS** 1.0.15 版尚未使用 Developer ID 签名，也未通过 Apple 公证。请参阅[首次启动说明（俄语）](https://github.com/Nurullaev/nur-connect-windows/releases/tag/v1.0.15)。
 - **Android** 安装 APK 时，系统可能会要求允许从当前来源安装应用。
 
 自 1.0.12 版起，“仅代理”表示只有配置了本地代理的应用才会通过它连接。Windows 版可适应显示缩放，并在断开连接后恢复之前的系统代理设置。
+
+### 1.0.16 版更新
+
+- **Windows 和 Android**：更新检查的技术性维护。请安装此版本，以便继续接收更新。
 
 ### 1.0.15 版更新
 
